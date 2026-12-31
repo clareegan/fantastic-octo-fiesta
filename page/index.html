@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Minimal Mail</title>
+<meta name="claude:search" content="A private email app in one page. It shows the viewer's own Gmail and Outlook inboxes together or one at a time, through their connected accounts, and lets them search, read, star, archive, delete, reply, forward and write mail. A quiet white layout with a deep green Compose button: folders on the left, messages in the middle, the open conversation on the right. Also: mail client, unified inbox, webmail.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131614);--side:light-dark(#f3f4f0,#0d0f0e);--ink:light-dark(#151a17,#edf0ec);--soft:light-dark(#5d655f,#a0a9a2);--line:light-dark(#e2e5df,#272c29);--hover:light-dark(#f3f4f0,#1b1f1c);--sel:light-dark(#e3ebe2,#24302a);--green:light-dark(#1d3b2a,#b9dcc4);--on:light-dark(#fff,#0f1c14);--warn:light-dark(#9a2f1c,#ffb4a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px}
+button{background:none;border:0;border-radius:8px;cursor:pointer;min-height:44px;padding:0 12px}
+button:hover{background:var(--hover)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+h1,h2,p{margin:0}
+a{color:inherit}
+.main{background:var(--green)!important;color:var(--on);font-weight:500}
+.main:hover{opacity:.9}
+.soft{color:var(--soft)}
+.small{font-size:13px}
+.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+
+#app{height:100%;display:grid;grid-template-columns:232px minmax(300px,380px) minmax(0,1fr)}
+#side{background:var(--side);padding:18px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+#side h1{font-size:18px;font-weight:600;letter-spacing:-.02em;padding:0 12px 14px}
+#side .main{margin-bottom:14px}
+#side h2{font-size:13px;font-weight:500;color:var(--soft);padding:18px 12px 4px}
+#side nav{display:grid;gap:2px}
+#side nav button{display:flex;align-items:center;gap:10px;text-align:start;width:100%}
+#side nav button[aria-current=true]{background:var(--sel);font-weight:500}
+#side nav span:nth-child(2){flex:1}
+
+#list{border-inline:1px solid var(--line);display:flex;flex-direction:column;height:100%;overflow:hidden}
+#bar{padding:16px 16px 12px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+#top{display:flex;align-items:center;gap:8px}
+#top h2{font-size:24px;line-height:1.1;font-weight:600;letter-spacing:-.02em;flex:1}
+#picks{display:none;gap:8px}
+#picks select{flex:1;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
+#find{display:flex;gap:6px}
+#q{flex:1;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
+#rows{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;column-gap:10px;align-items:baseline;width:100%;text-align:start;border-radius:0;border-bottom:1px solid var(--line);padding:11px 16px}
+.row .dot{align-self:center}
+.row>*:nth-child(n+4){grid-column:2/-1}
+.row[aria-current=true]{background:var(--sel)}
+.row.un .who,.row.un .sub{font-weight:600}
+.row:not(.un) .sub{color:var(--soft)}
+.note{margin:12px 16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;display:grid;gap:6px;justify-items:start;overflow-wrap:anywhere}
+.note button{border:1px solid var(--line)}
+.empty{padding:48px 24px;text-align:center;color:var(--soft)}
+#more{display:block;width:calc(100% - 32px);margin:12px 16px 24px;border:1px solid var(--line)}
+
+#read{height:100%;overflow-y:auto;overscroll-behavior:contain}
+#tools{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:2px}
+#tools a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none}
+#tools a:hover{background:var(--hover)}
+#back{display:none}
+#mail{padding:26px 28px 60px;max-width:900px}
+#mail h2{font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-.02em;overflow-wrap:anywhere;margin-bottom:18px}
+details.msg{border-top:1px solid var(--line);padding:14px 0}
+details.msg summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:baseline;min-height:32px}
+details.msg summary::-webkit-details-marker{display:none}
+details.msg summary b{font-weight:600}
+details.msg summary>span:last-child{margin-inline-start:auto;flex:none}
+.to{overflow-wrap:anywhere;margin-bottom:14px}
+.paper{background:#fff;color:#000;contain:paint;overflow:auto;border-radius:8px}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;max-width:70ch;font-size:16px}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.files button{border:1px solid var(--line);max-width:100%}
+
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);border-radius:14px;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 24px 80px #0006}
+dialog::backdrop{background:#0007}
+form{display:grid;gap:10px;padding:18px 20px 20px}
+form h2{font-size:20px;font-weight:600}
+form label{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:8px;color:var(--soft)}
+form input,form select,form textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 12px;height:44px}
+form input[readonly]{background:var(--side)}
+form textarea{height:min(300px,36dvh);padding:10px 12px;resize:vertical;line-height:1.5}
+.end{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.end .main{padding:0 24px}
+#say{color:var(--warn);flex:1 1 200px}
+#toast{position:fixed;inset-inline:16px;bottom:20px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:8px;min-height:48px;z-index:9}
+#toast button{text-decoration:underline;color:inherit}
+#toast button:hover{background:none}
+
+@media(max-width:1080px){#app{grid-template-columns:minmax(270px,320px) minmax(0,1fr)}#side{display:none}#picks{display:flex}#mail{padding:20px 20px 60px}}
+@media(min-width:1081px){#new2{display:none}}
+@media(max-width:720px){#app{grid-template-columns:minmax(0,1fr)}#list{border:0}#read{display:none}#app.open #list{display:none}#app.open #read{display:block}#back{display:block}#mail{padding:18px 16px 60px}form label{grid-template-columns:52px minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.busy{animation:p 1.2s infinite alternate}@keyframes p{to{opacity:.4}}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <h1>Minimal Mail</h1>
+    <button class="main" id="new">Compose</button>
+    <nav id="folders" aria-label="Folders"></nav>
+    <h2>Accounts</h2>
+    <nav id="accts" aria-label="Accounts"></nav>
+  </aside>
+  <section id="list" aria-label="Messages">
+    <div id="bar">
+      <div id="top"><h2 id="title">Inbox</h2><button id="sync">Refresh</button><button class="main" id="new2">Compose</button></div>
+      <div id="picks"><select id="pickF" aria-label="Folder"></select><select id="pickA" aria-label="Account"></select></div>
+      <form id="find" style="display:flex;padding:0" role="search"><input id="q" type="search" placeholder="Search mail" aria-label="Search mail" autocomplete="off"></form>
+      <p id="state" class="small soft" role="status">Opening your mail…</p>
+    </div>
+    <div id="rows"></div>
+  </section>
+  <main id="read"></main>
+</div>
+<dialog id="box" aria-labelledby="boxT">
+  <form id="compose" autocomplete="off">
+    <h2 id="boxT">New message</h2>
+    <label for="cFrom">From<select id="cFrom"></select></label>
+    <label for="cTo">To<input id="cTo" type="text" inputmode="email" autocapitalize="off" spellcheck="false"></label>
+    <label for="cCc" id="lCc">Cc<input id="cCc" type="text" inputmode="email" autocapitalize="off" spellcheck="false"></label>
+    <label for="cBcc" id="lBcc">Bcc<input id="cBcc" type="text" inputmode="email" autocapitalize="off" spellcheck="false"></label>
+    <label for="cSub">Subject<input id="cSub" type="text" maxlength="250"></label>
+    <textarea id="cBody" aria-label="Message"></textarea>
+    <p class="small soft" id="hint"></p>
+    <div class="end"><button class="main" id="send" type="submit">Send</button><button type="button" id="later">Close, keep draft</button><button type="button" id="drop">Discard</button><p id="say" role="alert"></p></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+/** Builds elements. Text always goes in as text, so nothing in a mail can become markup. */
+const h = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'on') for (const [n, f] of Object.entries(v)) e.addEventListener(n, f);
+    else if (k === 'c') e.style.setProperty('--c', v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  e.append(...kids.flat().filter(x => x != null && x !== false));
+  return e;
+};
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem('mm.' + k)); } catch { return null; } },
+  set(k, v) { try { v == null ? localStorage.removeItem('mm.' + k) : localStorage.setItem('mm.' + k, JSON.stringify(v)); } catch {} },
+};
+
+const PAGE = 25;
+const FOLDERS = { inbox: 'Inbox', starred: 'Starred', sent: 'Sent', trash: 'Trash' };
+const COLORS = ['#2f8f5b', '#d9622b', '#3f6fd8', '#b0489b', '#c79a12'];
+// The address of each account comes from its own mail, never from a guess in here.
+const accounts = [
+  { server: 'Gmail', kind: 'gmail' },
+  { server: 'Gmail 28838a3c', kind: 'gmail' },
+  { server: 'Gmail b1fe13e5', kind: 'gmail' },
+  { server: 'Gmail f05939c6', kind: 'gmail' },
+  { server: 'Microsoft 365', kind: 'outlook' },
+].map((a, i) => ({ ...a, id: String(i), color: COLORS[i], email: store.get('email.' + a.server) || '', items: [], next: null, error: null, busy: false }));
+const app = a => a.kind === 'gmail' ? 'Gmail' : 'Outlook';
+const name = a => a.email || (a.kind === 'gmail' ? 'Gmail account ' + (Number(a.id) + 1) : 'Outlook');
+
+let mcp = null, saver = null;
+let view = { folder: FOLDERS[store.get('folder')] ? store.get('folder') : 'inbox', acct: accounts.some(a => a.id === store.get('acct')) ? store.get('acct') : 'all', q: '' };
+let run = 0, opened = null, autoRead = true, toastTimer = 0;
+const gone = new Set();
+
+/* Reading what the mail services return */
+const plain = s => new DOMParser().parseFromString(String(s ?? ''), 'text/html').documentElement.textContent;
+const tidy = s => String(s ?? '').replace(/[\u034f\u00ad\u200b-\u200f\u2007\u2060\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+const when = v => { const t = new Date(v).getTime(); return Number.isNaN(t) ? 0 : t; };
+const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+const https = u => /^https:\/\//i.test(String(u ?? '')) ? u : null;
+function stamp(t, long) {
+  if (!t) return '';
+  const d = new Date(t), now = new Date();
+  if (long) return d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return d.toLocaleDateString([], d.getFullYear() === now.getFullYear() ? { month: 'short', day: 'numeric' } : { year: 'numeric', month: 'short', day: 'numeric' });
+}
+const gName = (m, addr) => (m.addressDisplayNames ?? []).find(n => same(n.emailAddress, addr))?.displayName || addr || '';
+function learn(a, email) {
+  if (!email || same(a.email, email)) return;
+  a.email = email;
+  store.set('email.' + a.server, email);
+  drawNav();
+}
+function gmailItem(a, t) {
+  const m = (t.messages ?? []).at(-1);
+  if (!m) return null;
+  try { learn(a, new URL(m.viewUrl).searchParams.get('authuser')); } catch {}
+  const labels = m.labelIds ?? [];
+  return {
+    key: a.id + ':' + t.id, a, id: t.id, subject: tidy(m.subject), from: gName(m, m.sender), to: (m.toRecipients ?? []).map(x => gName(m, x)).join(', '),
+    date: when(m.date), unread: labels.includes('UNREAD'), star: labels.includes('STARRED'), inbox: labels.includes('INBOX'),
+    snippet: tidy(plain(m.snippet)), count: t.messageCount ?? 1, url: https(t.viewUrl),
+  };
+}
+function outlookItem(a, m) {
+  return {
+    key: a.id + ':' + m.id, a, id: m.id, uri: m.uri, subject: tidy(m.subject), from: m.senderName || m.sender || '', to: (m.recipients ?? []).join(', '),
+    date: when(m.receivedDateTime), unread: m.isRead === false, star: false, inbox: view.folder === 'inbox' && !view.q,
+    snippet: tidy(m.summary), count: 1, url: https(m.webLink),
+  };
+}
+
+/* Talking to the mail services */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+/** Reads may be tried once more. Changes never are: a mail could go out twice. */
+async function read(a, tool, input, fresh) {
+  const opts = { cache: fresh ? { staleTime: 0, refresh: true } : { staleTime: 60000 } };
+  try { return await mcp.callTool(a.server, tool, input, opts); }
+  catch (e) {
+    if (!e?.retryable) throw e;
+    await wait(Math.min(e.retryAfterMs ?? 1500, 15000) + Math.random() * 500);
+    return mcp.callTool(a.server, tool, input, opts);
+  }
+}
+const act = (a, tool, input) => mcp.callTool(a.server, tool, input, { cache: false });
+const said = e => String(e?.message ?? '').slice(0, 220);
+function explain(a, e) {
+  switch (e?.code) {
+    case 'needs_reauth': return `${app(a)} needs you to sign in again. Reconnect it in Claude's connector settings.`;
+    case 'server_not_connected': case 'server_not_found': return `This account isn't connected in Claude right now.`;
+    case 'selection_required': return `Claude needs you to choose which ${app(a)} account to use.`;
+    case 'not_in_manifest': case 'approval_required': case 'consent_required': return `Minimal Mail wasn't allowed to do this. Try again and choose Allow.`;
+    case 'blocked_by_policy': return `This isn't available for this account.`;
+    case 'rate_limited': return `Too many requests just now. Wait a moment, then try again.`;
+    case 'response_too_large': return `This is too large to show here.`;
+    case 'held_export': return said(e) || `Mail can't be opened in this view.`;
+    case 'tool_error': return `${app(a)} said: ${said(e)}`;
+    default: return `Couldn't reach ${app(a)}.`;
+  }
+}
+
+function gmailQuery() {
+  if (view.q) return view.q;
+  return { inbox: 'in:inbox', starred: 'is:starred', sent: 'in:sent', trash: 'in:trash' }[view.folder];
+}
+function outlookQuery() {
+  if (view.q) return { query: view.q };
+  return { inbox: { order: 'newest' }, starred: { flagStatus: 'flagged' }, sent: { folderName: 'Sent Items' }, trash: { folderName: 'Deleted Items' } }[view.folder];
+}
+async function fetchPage(a, next, fresh) {
+  if (a.kind === 'gmail') {
+    const input = { query: gmailQuery(), pageSize: PAGE, view: 'THREAD_VIEW_SUMMARY' };
+    if (view.folder === 'trash' && !view.q) input.includeTrash = true;
+    if (next) input.pageToken = next;
+    const p = (await read(a, 'search_threads', input, fresh)).payload ?? {};
+    return { items: (p.threads ?? []).map(t => gmailItem(a, t)).filter(Boolean), next: p.nextPageToken || null };
+  }
+  const input = next ? { ...outlookQuery(), limit: PAGE, ...next } : { ...outlookQuery(), limit: PAGE };
+  const res = await read(a, 'outlook_email_search', input, fresh);
+  let out = [], more = null;
+  for (const b of res.content ?? []) {
+    if (b.type !== 'text') continue;
+    let v; try { v = JSON.parse(b.text); } catch { continue; }
+    for (const m of [v].flat()) {
+      if (m?.id && m.receivedDateTime) out.push(outlookItem(a, m));
+      else if (m?.nextCursor) more = { cursor: m.nextCursor };
+      else if (m?.nextOffset != null) more = { offset: m.nextOffset };
+    }
+  }
+  return { items: out, next: more };
+}
+const active = () => accounts.filter(a => view.acct === 'all' || view.acct === a.id);
+async function load(a, { more, fresh } = {}) {
+  const mine = run;
+  a.busy = true; draw();
+  try {
+    const got = await fetchPage(a, more ? a.next : null, fresh);
+    if (mine !== run) return;
+    const fine = got.items.filter(i => !gone.has(i.key));
+    const seen = new Set(got.items.map(i => i.key));
+    // After a refresh, keep older pages, and drop what has left the newest one.
+    const oldest = got.items.length ? Math.min(...got.items.map(i => i.date)) : Infinity;
+    const keep = more ? a.items.filter(i => !seen.has(i.key)) : fresh && got.next && a.deep ? a.items.filter(i => !seen.has(i.key) && i.date < oldest) : [];
+    if (more) a.deep = true;
+    if (more || !keep.length) { a.next = got.next; if (!more) a.deep = false; }
+    a.items = [...fine, ...keep];
+    a.error = null;
+    store.set('ok.' + a.server, 1);
+  } catch (e) {
+    if (mine !== run) return;
+    a.error = e;
+    if (['needs_reauth', 'server_not_connected', 'server_not_found', 'not_in_manifest', 'blocked_by_policy', 'approval_required', 'consent_required', 'held_export'].includes(e?.code)) { a.items = []; a.next = null; store.set('ok.' + a.server, null); }
+  } finally {
+    if (mine === run) { a.busy = false; draw(); }
+  }
+}
+async function loadAll(fresh) {
+  if (!mcp) return;
+  // Accounts that haven't been allowed yet go one by one, so their questions don't collide.
+  const known = active().filter(a => store.get('ok.' + a.server)), first = active().filter(a => !known.includes(a));
+  const mine = run;
+  await Promise.all(known.map(a => load(a, { fresh })));
+  for (const a of first) if (mine === run) await load(a, { fresh });
+  if (mine === run) whoIsOutlook();
+}
+async function whoIsOutlook() {
+  const a = accounts.find(x => x.kind === 'outlook');
+  if (a.email || !store.get('ok.' + a.server)) return;
+  try { const p = (await read(a, 'get_me', {})).payload; learn(a, p?.mail || p?.userPrincipalName); } catch {}
+}
+function go(change) {
+  view = { ...view, ...change };
+  store.set('folder', view.folder); store.set('acct', view.acct);
+  run++; gone.clear();
+  for (const a of accounts) Object.assign(a, { items: [], next: null, error: null, busy: false, deep: false });
+  $('rows').scrollTop = 0;
+  closeMail(); drawNav(); draw(); loadAll();
+}
+
+/** With several accounts, show only as far back as every account has loaded, so the order is right. */
+function visible() {
+  const on = active(), all = on.flatMap(a => a.items).sort((x, y) => y.date - x.date);
+  if (view.q) return all;
+  const edge = Math.max(0, ...on.filter(a => a.next && a.items.length && !a.error).map(a => a.items.reduce((m, i) => Math.min(m, i.date), Infinity)));
+  return all.filter(i => i.date >= edge);
+}
+async function loadMore() {
+  const mine = run, goal = visible().length + 15;
+  for (let n = 0; n < 6 && mine === run && visible().length < goal; n++) {
+    const last = a => a.items.reduce((m, i) => Math.min(m, i.date), Infinity);
+    const a = active().filter(x => x.next && !x.error && !x.busy).sort((x, y) => last(y) - last(x))[0];
+    if (!a) break;
+    await load(a, { more: true });
+  }
+}
+
+/* Drawing */
+function drawNav() {
+  const item = (on, label, click, color) => h('button', { 'aria-current': String(on), on: { click } }, color ? h('span', { class: 'dot', c: color }) : h('span'), h('span', { class: 'cut' }, label));
+  $('folders').replaceChildren(...Object.entries(FOLDERS).map(([k, v]) => item(view.folder === k && !view.q, v, () => { $('q').value = ''; go({ folder: k, q: '' }); })));
+  $('accts').replaceChildren(item(view.acct === 'all', 'All accounts', () => go({ acct: 'all' })), ...accounts.map(a => item(view.acct === a.id, name(a), () => go({ acct: a.id }), a.color)));
+  $('pickF').replaceChildren(...Object.entries(FOLDERS).map(([k, v]) => h('option', { value: k }, v)));
+  $('pickA').replaceChildren(h('option', { value: 'all' }, 'All accounts'), ...accounts.map(a => h('option', { value: a.id }, name(a))));
+  $('pickF').value = view.folder; $('pickA').value = view.acct;
+}
+function drawRow(i) {
+  const who = view.folder === 'sent' && !view.q ? 'To: ' + (i.to || 'no one') : i.from || 'Unknown sender';
+  return h('button', { class: 'row' + (i.unread ? ' un' : ''), 'aria-current': String(opened?.item.key === i.key), on: { click: () => openMail(i) } },
+    h('span', { class: 'dot', c: i.a.color, title: name(i.a) }),
+    h('span', { class: 'who cut' }, (i.star ? '★ ' : '') + who + (i.count > 1 ? ` (${i.count})` : '')),
+    h('span', { class: 'small soft' }, stamp(i.date)),
+    h('span', { class: 'sub cut' }, i.subject || '(no subject)'),
+    h('span', { class: 'small soft cut' }, i.snippet));
+}
+function draw() {
+  const on = active(), list = visible(), busy = on.some(a => a.busy), bad = on.filter(a => a.error);
+  $('title').textContent = view.q ? 'Search' : FOLDERS[view.folder];
+  $('sync').disabled = busy;
+  const unread = list.filter(i => i.unread).length;
+  $('state').classList.toggle('busy', busy);
+  $('state').textContent = busy ? 'Getting your mail…' : !mcp ? '' : (unread ? `${unread} unread of ${list.length} shown` : `${list.length} shown`);
+  const top = $('rows').scrollTop;
+  $('rows').replaceChildren(
+    ...bad.map(a => h('div', { class: 'note' }, h('b', {}, name(a)), h('span', { class: 'small' }, explain(a, a.error)),
+      a.error.code === 'needs_reauth' || a.error.code === 'server_not_connected' ? h('a', { class: 'small', href: 'https://claude.ai/customize/connectors', target: '_blank', rel: 'noopener' }, 'Open connector settings') : null,
+      h('button', { on: { click: () => load(a, { fresh: true }) } }, 'Try again'))),
+    ...list.map(drawRow),
+    ...(!list.length && !busy && mcp && bad.length < on.length ? [h('p', { class: 'empty' }, view.q ? 'Nothing matches that search.' : 'Nothing here. Enjoy the quiet.')] : []),
+    ...(on.some(a => a.next && !a.error) ? [h('button', { id: 'more', disabled: busy, on: { click: loadMore } }, 'Show older mail')] : []));
+  $('rows').scrollTop = top;
+}
+function toast(text, undo) {
+  clearTimeout(toastTimer);
+  $('toast').replaceChildren(h('span', { style: 'padding-inline-end:8px' }, text), ...(undo ? [h('button', { on: { click: () => { $('toast').hidden = true; undo(); } } }, 'Undo')] : []));
+  $('toast').hidden = false;
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 8000);
+}
+
+/* Reading one conversation */
+const HOLD = 'Choose a message to read it here.';
+function closeMail() {
+  opened = null; $('app').classList.remove('open');
+  $('read').replaceChildren(h('p', { class: 'empty' }, HOLD));
+}
+async function fetchMail(i) {
+  if (i.a.kind === 'outlook') {
+    const m = (await read(i.a, 'read_resource', { uri: i.uri })).payload;
+    if (!m?.id) throw { code: 'tool_error', message: 'the message came back empty.' };
+    const p = x => ({ name: x?.name || x?.address || '', addr: x?.address || '' });
+    return [{ id: m.id, subject: m.subject, from: p(m.sender), to: (m.toRecipients ?? []).map(p), cc: (m.ccRecipients ?? []).map(p), date: when(m.receivedDateTime), html: m.body?.contentType === 'html' ? m.body.content : null, text: m.body?.contentType === 'html' ? '' : m.body?.content ?? '', files: [], hidden: m.hasAttachments }];
+  }
+  let p, full = true;
+  try { p = (await read(i.a, 'get_thread', { threadId: i.id, messageFormat: 'FULL_CONTENT' })).payload; }
+  catch (e) { if (e?.code !== 'response_too_large') throw e; full = false; p = (await read(i.a, 'get_thread', { threadId: i.id, messageFormat: 'PLAIN_TEXT' })).payload; }
+  const list = (p?.messages ?? []).map(m => {
+    const who = x => ({ name: gName(m, x), addr: x });
+    return { id: m.id, subject: m.subject, from: who(m.sender ?? ''), to: (m.toRecipients ?? []).map(who), cc: (m.ccRecipients ?? []).map(who), date: when(m.date), unread: (m.labelIds ?? []).includes('UNREAD'), html: full ? m.htmlBody : null, text: m.plaintextBody ?? '', files: (m.attachments ?? []).filter(f => f.filename) };
+  }).sort((x, y) => x.date - y.date);
+  if (!list.length) throw { code: 'tool_error', message: 'the message came back empty.' };
+  return list;
+}
+/** Plain text, with web addresses made clickable. */
+function linked(text) {
+  const out = h('div', { class: 'text' });
+  let at = 0;
+  for (const m of text.matchAll(/https:\/\/[^\s<>()\[\]"']+/g)) {
+    out.append(text.slice(at, m.index), h('a', { href: m[0], target: '_blank', rel: 'noopener noreferrer' }, m[0].length > 70 ? m[0].slice(0, 67) + '…' : m[0]));
+    at = m.index + m[0].length;
+  }
+  out.append(text.slice(at));
+  return out;
+}
+function bodyOf(m) {
+  if (!m.html || !window.DOMPurify?.isSupported) return linked(m.text || (m.html ? plain(m.html) : '') || '(This message is empty.)');
+  const clean = DOMPurify.sanitize(m.html, { WHOLE_DOCUMENT: true, RETURN_DOM: true, FORBID_TAGS: ['form', 'input', 'button', 'textarea', 'select', 'option', 'video', 'audio', 'svg', 'math'], FORBID_ATTR: ['autofocus', 'action', 'formaction'] });
+  for (const link of clean.querySelectorAll('a[href],area[href]')) {
+    if (/^(https?|mailto|tel):/i.test(link.getAttribute('href').trim())) { link.target = '_blank'; link.rel = 'noopener noreferrer'; } else link.removeAttribute('href');
+  }
+  // Pictures from the web are blocked here, so show what they were meant to say instead of broken icons.
+  for (const img of clean.querySelectorAll('img')) {
+    if (/^data:image\//i.test(img.getAttribute('src') ?? '')) continue;
+    const alt = (img.getAttribute('alt') ?? '').trim();
+    if (alt) { const s = document.createElement('span'); s.textContent = alt; img.replaceWith(s); } else img.remove();
+  }
+  const host = h('div', { style: 'min-height:20px;padding:12px;background:#fff;color:#000' });
+  const root = host.attachShadow({ mode: 'open' });
+  const base = document.createElement('style');
+  base.textContent = ':host{all:initial;display:block;color:#000;background:#fff;font:16px/1.5 system-ui,sans-serif}img{max-width:100%;height:auto}a{color:#1a56c4}';
+  root.append(base, clean);
+  return h('div', { class: 'paper' }, host);
+}
+async function saveFile(a, m, f, btn) {
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Getting the file…';
+  try {
+    const p = (await read(a, 'download_gmail_attachment', { messageId: m.id, filename: f.filename })).payload;
+    const bytes = Uint8Array.from(atob(p.content), c => c.charCodeAt(0));
+    await saver.save({ filename: p.filename || f.filename, data: new Blob([bytes]) });
+    toast('File saved.');
+  } catch (e) {
+    if (e?.code === 'declined') return;
+    toast(['rejected_extension', 'extension_not_enabled'].includes(e?.code) ? `This kind of file can't be saved here. Open the message in ${app(a)} instead.` : `Couldn't get that file. Open the message in ${app(a)} instead.`);
+  } finally { btn.disabled = false; btn.textContent = label; }
+}
+function drawMail() {
+  const { item: i, mail } = opened, a = i.a, g = a.kind === 'gmail', b = (t, click) => h('button', { on: { click } }, t);
+  const last = mail.at(-1), own = same(last.from.addr, a.email), trash = view.folder === 'trash' && !view.q;
+  const more = new Set([...last.to, ...last.cc].map(x => x.addr.toLowerCase()).filter(x => x && !same(x, a.email) && !same(x, last.from.addr))).size;
+  $('read').replaceChildren(
+    h('div', { id: 'tools' }, h('button', { id: 'back', on: { click: () => { closeMail(); draw(); } } }, 'Back'),
+      g || !own ? b('Reply', () => reply(false)) : null, g && more ? b('Reply all', () => reply(true)) : null, b('Forward', forward),
+      g && i.inbox ? b('Archive', () => remove('archive')) : null, trash ? null : b('Delete', () => remove('trash')),
+      g ? b(i.star ? 'Unstar' : 'Star', star) : null, b('Mark unread', unread),
+      i.url ? h('a', { href: i.url, target: '_blank', rel: 'noopener' }, `Open in ${app(a)}`) : null),
+    h('article', { id: 'mail' }, h('h2', {}, tidy(last.subject) || i.subject || '(no subject)'),
+      mail.map((m, n) => {
+        const d = h('details', { class: 'msg', open: n === mail.length - 1 || m.unread }, h('summary', {}, h('b', { class: 'cut' }, m.from.name || 'Unknown sender'), h('span', { class: 'small soft cut' }, m.from.name === m.from.addr ? '' : m.from.addr), h('span', { class: 'small soft' }, stamp(m.date, true))));
+        const fill = () => { if (d.open && d.children.length === 1) d.append(
+          h('p', { class: 'small soft to' }, 'To ' + (m.to.map(x => x.name).join(', ') || 'undisclosed recipients') + (m.cc.length ? ', cc ' + m.cc.map(x => x.name).join(', ') : '')), bodyOf(m),
+          m.files.length ? h('div', { class: 'files' }, m.files.map(f => saver ? h('button', { class: 'cut', on: { click: ev => saveFile(a, m, f, ev.currentTarget) } }, 'Save ' + f.filename) : h('span', { class: 'small soft' }, f.filename))) : '',
+          m.hidden ? h('p', { class: 'small soft', style: 'margin-top:14px' }, 'This message has files. Open it in Outlook to get them.') : ''); };
+        d.addEventListener('toggle', fill); fill();
+        return d;
+      })));
+}
+async function openMail(i) {
+  const mine = opened = { item: i, mail: null };
+  $('app').classList.add('open'); draw();
+  $('read').replaceChildren(h('div', { id: 'tools' }, h('button', { id: 'back', on: { click: () => { closeMail(); draw(); } } }, 'Back')), h('p', { class: 'empty busy' }, 'Opening…'));
+  $('read').scrollTop = 0;
+  try {
+    const mail = await fetchMail(i);
+    if (opened !== mine) return;
+    opened.mail = mail; drawMail();
+  } catch (e) {
+    if (opened !== mine) return;
+    $('read').append(h('div', { class: 'note' }, h('span', {}, explain(i.a, e)), h('button', { on: { click: () => openMail(i) } }, 'Try again'), i.url ? h('a', { href: i.url, target: '_blank', rel: 'noopener' }, `Open in ${app(i.a)}`) : null));
+    $('read').querySelector('.busy')?.remove();
+    return;
+  }
+  if (i.unread && autoRead) {
+    try {
+      await (i.a.kind === 'gmail' ? act(i.a, 'unlabel_thread', { threadId: i.id, labelIds: ['UNREAD'] }) : act(i.a, 'outlook_modify_labels', { messageId: i.id, readState: 'read' }));
+      i.unread = false; draw();
+    } catch (e) { if (['approval_required', 'not_in_manifest', 'blocked_by_policy', 'consent_required'].includes(e?.code)) autoRead = false; }
+  }
+}
+
+/* Changing mail */
+async function change(i, work, done, undo) {
+  try { await work(); done?.(); } catch (e) { undo?.(); toast(explain(i.a, e)); }
+  draw();
+}
+function remove(how) {
+  const i = opened.item, a = i.a, g = a.kind === 'gmail', wasIn = i.inbox, mine = run;
+  const hide = () => { gone.add(i.key); a.items = a.items.filter(x => x.key !== i.key); };
+  const show = () => { gone.delete(i.key); if (mine === run && !a.items.some(x => x.key === i.key)) a.items.push(i); draw(); };
+  hide(); closeMail(); draw();
+  const work = how === 'archive' ? () => act(a, 'unlabel_thread', { threadId: i.id, labelIds: ['INBOX'] })
+    : g ? () => act(a, 'trash_thread', { threadId: i.id }) : () => act(a, 'outlook_batch_delete_messages', { messageIds: [i.id] });
+  const back = !g ? null : () => change(i, async () => {
+    if (how === 'trash') await act(a, 'untrash_thread', { threadId: i.id });
+    if (wasIn) await act(a, 'label_thread', { threadId: i.id, labelIds: ['INBOX'] });
+  }, () => { show(); toast('Put back.'); });
+  change(i, work, () => toast(how === 'archive' ? 'Archived.' : g ? 'Moved to Trash.' : 'Moved to Deleted Items in Outlook.', back), show);
+}
+function star() {
+  const i = opened.item, now = !i.star, last = opened.mail.at(-1), here = opened;
+  change(i, () => now ? act(i.a, 'update_message_labels', { messageId: last.id, addLabelIds: ['STARRED'] }) : act(i.a, 'unlabel_thread', { threadId: i.id, labelIds: ['STARRED'] }),
+    () => { i.star = now; if (opened === here) drawMail(); });
+}
+function unread() {
+  const i = opened.item, last = opened.mail.at(-1);
+  change(i, () => i.a.kind === 'gmail' ? act(i.a, 'update_message_labels', { messageId: last.id, addLabelIds: ['UNREAD'] }) : act(i.a, 'outlook_modify_labels', { messageId: i.id, readState: 'unread' }),
+    () => { i.unread = true; closeMail(); toast('Marked unread.'); });
+}
+
+/* Writing mail */
+const F = { from: 'cFrom', to: 'cTo', cc: 'cCc', bcc: 'cBcc', subject: 'cSub', body: 'cBody' };
+let draft = null, sending = false;
+const blank = () => ({ mode: 'new', from: view.acct !== 'all' ? view.acct : store.get('from') ?? '0', to: '', cc: '', bcc: '', subject: '', body: '' });
+const joinTo = list => [...new Map(list.filter(x => x.addr).map(x => [x.addr.toLowerCase(), x.addr])).values()].join(', ');
+function showDraft(d) {
+  draft = d; keepDraft();
+  const re = d.mode !== 'new', out = accounts.find(a => a.id === d.from)?.kind === 'outlook';
+  $('boxT').textContent = re ? 'Reply' : 'New message';
+  $('cFrom').replaceChildren(...accounts.map(a => h('option', { value: a.id }, name(a))));
+  for (const [k, id] of Object.entries(F)) $(id).value = d[k] ?? '';
+  $('cFrom').disabled = re; $('cSub').readOnly = re; $('cTo').readOnly = re && out;
+  $('lCc').hidden = $('lBcc').hidden = re && out;
+  $('hint').textContent = d.note || (re && !out ? 'If the sender asked for replies at another address, Gmail uses that one unless you change To.' : '');
+  $('say').textContent = '';
+  if (!$('box').open) $('box').showModal();
+  (d.to ? $('cBody') : $('cTo')).focus();
+  if (d.to) $('cBody').setSelectionRange(0, 0);
+}
+function keepDraft() { store.set('draft', draft); }
+function compose() { const old = store.get('draft'); showDraft(old && hasText(old) ? old : blank()); }
+const hasText = d => ['to', 'cc', 'bcc', 'subject', 'body'].some(k => d[k]?.trim());
+/** Never lose a kept draft by opening another one on top of it. */
+function start(d) {
+  const old = store.get('draft');
+  if (old && old.body?.trim() && !(old.mid && old.mid === d.mid)) { showDraft(old); $('say').textContent = 'You have an unsent draft. Send or discard it first.'; }
+  else if (old && old.mid && old.mid === d.mid && old.mode === d.mode && old.body?.trim()) showDraft(old);
+  else showDraft(d);
+}
+function reply(all) {
+  const { item: i, mail } = opened, a = i.a, m = mail.at(-1), own = same(m.from.addr, a.email);
+  const not = list => list.filter(x => !same(x.addr, a.email));
+  const to = joinTo(own ? m.to : all ? [m.from, ...not(m.to)] : [m.from]), cc = all ? joinTo(not(m.cc)) : '';
+  const s = tidy(m.subject);
+  start({ mode: all ? 'all' : 'reply', mid: m.id, own, from: a.id, to, cc, to0: to, cc0: cc, bcc: '', subject: /^re:/i.test(s) ? s : 'Re: ' + s, body: '' });
+}
+function forward() {
+  const { item: i, mail } = opened, m = mail.at(-1), s = tidy(m.subject);
+  const text = m.text || plain(String(m.html ?? '').replace(/<br\s*\/?>|<\/(p|div|tr|li|h\d)>/gi, '$&\n')).replace(/[ \t\u00a0]+/g, ' ').replace(/\s*\n\s*\n\s*/g, '\n\n').trim();
+  start({ ...blank(), from: i.a.id, subject: /^fwd?:/i.test(s) ? s : 'Fwd: ' + s, note: m.files.length || m.hidden ? 'The files in this message are not included.' : '',
+    body: `\n\n---------- Forwarded message ----------\nFrom: ${m.from.name} <${m.from.addr}>\nDate: ${stamp(m.date, true)}\nSubject: ${s}\nTo: ${m.to.map(x => x.addr).join(', ')}\n\n${text}` });
+}
+function people(text, label) {
+  const list = text.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).map(x => /<([^<>]+)>$/.exec(x)?.[1].trim() ?? x);
+  const bad = list.find(x => !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>".]+$/.test(x));
+  if (bad) throw new Error(`"${bad}" in ${label} isn't an email address.`);
+  return list;
+}
+// With these answers the mail service never ran the request, so nothing went out.
+const NOT_RUN = ['needs_reauth', 'server_not_connected', 'server_not_found', 'selection_required', 'not_in_manifest', 'blocked_by_policy', 'approval_required', 'consent_required', 'rate_limited', 'bad_request', 'held_export', 'not_granted', 'capability_disabled'];
+async function send() {
+  if (sending || !draft) return;
+  const d = draft, a = accounts.find(x => x.id === d.from), g = a.kind === 'gmail';
+  let to, cc, bcc;
+  try {
+    to = people(d.to, 'To'); cc = people(d.cc, 'Cc'); bcc = people(d.bcc, 'Bcc');
+    if (!to.length) throw new Error('Add at least one person in To.');
+    if (!d.body.trim()) throw new Error('Write a message first.');
+    if (!d.subject.trim() && d.mode === 'new') throw new Error('Add a subject first.');
+    if (!mcp) throw new Error("Mail isn't available in this view.");
+  } catch (e) { $('say').textContent = e.message; return; }
+  const extra = { ...(cc.length ? { cc } : {}), ...(bcc.length ? { bcc } : {}) };
+  sending = true; $('send').disabled = $('drop').disabled = true; $('send').textContent = 'Sending…'; $('say').textContent = '';
+  let step = 'send';
+  try {
+    if (d.mode === 'new') await act(a, g ? 'send_message' : 'outlook_send_mail', { to, ...extra, subject: d.subject, body: d.body });
+    else if (g) {
+      const input = { messageId: d.mid, body: d.body, replyAll: d.mode === 'all', ...(bcc.length ? { bcc } : {}) };
+      if (d.own || d.to !== d.to0 || d.cc !== d.cc0) Object.assign(input, { replyAll: false, to, ...(cc.length ? { cc } : {}) });
+      await act(a, 'reply', input);
+    } else {
+      step = 'draft';
+      const p = (await act(a, 'outlook_create_reply_draft', { messageId: d.mid, body: d.body, bodyType: 'text' })).payload;
+      const id = p?.id ?? p?.messageId ?? p?.draftId ?? p?.draft?.id;
+      if (!id) throw { code: 'no_id' };
+      step = 'send';
+      await act(a, 'outlook_send_draft', { messageId: id });
+    }
+    store.set('from', a.id); draft = null; keepDraft(); $('box').close(); toast('Sent.');
+    if (view.folder === 'sent') loadAll(true);
+  } catch (e) {
+    const outDraft = !g && d.mode !== 'new';
+    $('say').textContent = step === 'draft' ? (e?.code === 'no_id' ? 'Your reply is saved in Outlook Drafts. Open Outlook to send it.' : 'Not sent. ' + explain(a, e))
+      : NOT_RUN.includes(e?.code) || e?.code === 'tool_error' ? 'Not sent. ' + explain(a, e) + (outDraft ? ' Your reply is saved in Outlook Drafts.' : '')
+      : `${app(a)} didn't confirm this. Check your Sent folder before you send it again.`;
+  } finally { sending = false; $('send').disabled = $('drop').disabled = false; $('send').textContent = 'Send'; }
+}
+
+/* Controls */
+$('new').onclick = $('new2').onclick = compose;
+$('sync').onclick = () => loadAll(true);
+$('pickF').onchange = e => { $('q').value = ''; go({ folder: e.target.value, q: '' }); };
+$('pickA').onchange = e => go({ acct: e.target.value });
+$('find').onsubmit = e => { e.preventDefault(); go({ q: $('q').value.trim() }); };
+$('q').addEventListener('search', () => { if (!$('q').value && view.q) go({ q: '' }); });
+$('compose').onsubmit = e => { e.preventDefault(); send(); };
+$('compose').addEventListener('input', () => { $('say').textContent = ''; if (draft) { for (const [k, id] of Object.entries(F)) draft[k] = $(id).value; keepDraft(); hot?.snapshot(() => ({ draft, open: $('box').open })); } });
+$('later').onclick = () => { if (!sending) $('box').close(); };
+$('drop').onclick = () => { const old = draft; draft = null; keepDraft(); $('box').close(); if (old && hasText(old)) toast('Draft discarded.', () => showDraft(old)); };
+$('box').addEventListener('cancel', e => { if (sending) e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || $('box').open || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+  if (e.key === '/') { e.preventDefault(); $('q').focus(); }
+  if (e.key === 'c') { e.preventDefault(); compose(); }
+});
+setInterval(() => { if (mcp && !document.hidden && !sending && !active().some(a => a.busy)) loadAll(true); }, 180000);
+
+const hot = window.claude?.hot;
+async function boot(data) {
+  closeMail(); drawNav(); draw();
+  if (data?.open && data.draft) showDraft(data.draft);
+  $('state').textContent = 'Opening your mail…';
+  mcp = await window.claude?.use?.('mcp').catch(() => null) ?? null;
+  if (!mcp) {
+    $('state').textContent = '';
+    $('rows').replaceChildren(h('div', { class: 'note' }, h('b', {}, "Your mail can't open in this view"), h('span', { class: 'small' }, 'Open this page on claude.ai while signed in, then allow it to use your mail accounts.')));
+    return;
+  }
+  window.claude.use('downloads').then(d => { saver = d; if (opened?.mail) drawMail(); }, () => {});
+  loadAll();
+}
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+</script>
+</body>
+</html>
