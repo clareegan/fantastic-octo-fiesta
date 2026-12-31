@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Minimal Mail</title>
-<meta name="claude:search" content="A private email app in one page. It shows the viewer's own Gmail and Outlook inboxes together or one at a time, through their connected accounts, gathers forwarded iCloud mail in one view, and lets them search, read, star, archive, delete, reply, forward and write mail, with a section for archived mail. Gray paper, serif type, black pill filters and dithered black-and-white pictures, as large cards, a two-column grid or a list. Also: mail client, unified inbox, webmail.">
+<meta name="claude:search" content="A private email app in one page. It shows the viewer's own Gmail, Outlook and iCloud inboxes together or one at a time, through their connected accounts, and lets them search, read, star, archive, delete, reply, forward and write mail, with a section for archived mail. Gray paper, serif type, black pill filters and dithered black-and-white pictures, as large cards, a two-column grid or a list. Also: mail client, unified inbox, webmail.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Roboto+Mono:wght@500&display=swap">
 <style>
@@ -27,8 +27,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .pill{border:1.5px solid var(--line);border-radius:99px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding-top:.12em;text-decoration:none}
 .round:hover,.pill:hover{border-color:var(--ink)}
 .solid,.round[aria-pressed=true],.pill[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.pic{display:block;background:var(--line) center/cover}
-.mailbox{background-image:url(art/mailbox.png)}.notebook{background-image:url(art/notebook.png)}.plane{background-image:url(art/plane.png)}.bottle{background-image:url(art/bottle.png)}.letters{background-image:url(art/letters.png)}.moon{background-image:url(art/moon.png)}.desk{background-image:url(art/desk.png)}
+.pic{display:block;background:var(--line) 50%/cover}
+.mailbox{background-image:url(art/mailbox.png);background-position:50% 38%}.notebook{background-image:url(art/notebook.png);background-position:50% 62%}.plane{background-image:url(art/plane.png);background-position:50% 24%}.bottle{background-image:url(art/bottle.png);background-position:50% 72%}.letters{background-image:url(art/letters.png);background-position:50% 52%}.moon{background-image:url(art/moon.png);background-position:50% 36%}.desk{background-image:url(art/desk.png);background-position:50% 30%}
 
 #app{height:100%;display:grid;grid-template-columns:minmax(400px,500px) minmax(0,1fr)}
 #list{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 24px;scroll-padding-top:90px;display:flex;flex-direction:column}
@@ -51,22 +51,21 @@ h1 svg{width:24px;height:24px;flex:none}
 #state{flex:1}
 #line button{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 
-.card{display:flex;flex-direction:column;align-items:center;width:100%;text-align:center;background:var(--card);border:1.5px solid var(--line);border-radius:32px;padding:14px 14px 12px;margin-bottom:16px}
+.card{display:flex;flex-direction:column;align-items:center;width:100%;text-align:center;background:var(--card);border:1.5px solid var(--line);border-radius:28px;padding:10px 10px 14px;margin-bottom:12px}
 .card:hover,.card[aria-current=true]{border-color:var(--ink)}
 .card:active,.tile:active{opacity:.7}
-.card .pic{position:relative;width:100%;aspect-ratio:4/5;max-height:max(240px,56dvh);border-radius:22px}
-.tag{position:absolute;top:12px;right:12px;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:5px 13px;font:500 12px "Roboto Mono",ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase}
-.card .who{margin-top:14px;font-size:16px;max-width:100%}
-.card .sub{font-size:clamp(25px,7.4vw,30px);line-height:1.12;font-weight:600;margin:4px 0 14px;max-width:100%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.ft{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;color:var(--soft);font-size:15px;padding-inline-start:4px}
-.ft i{font-style:normal;color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:8px 18px;flex:none}
+.card .pic{position:relative;width:100%;height:112px;border-radius:18px}
+.tag{position:absolute;top:8px;right:8px;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:3px 11px;font:500 12px "Roboto Mono",ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase}
+.card .who{margin-top:10px;font-size:15px;color:var(--soft);max-width:100%;padding:0 8px}
+.card .sub{font-size:22px;line-height:1.18;font-weight:600;margin:2px 0 4px;max-width:100%;padding:0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ft{max-width:100%;color:var(--soft);font-size:15px;padding:0 8px}
 .new{color:var(--new);font-weight:600}
 
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px;align-content:start}
 .grid>:not(.tile){grid-column:1/-1}
 .tile{text-align:start;align-self:start}
-.tile .pic{width:100%;aspect-ratio:4/5;border-radius:24px;margin-bottom:9px}
-.tile .sub{font-size:19px;line-height:1.2;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tile .pic{width:100%;height:96px;border-radius:18px;margin-bottom:8px}
+.tile .sub{font-size:18px;line-height:1.2;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .tile .who{display:block;font-size:15px;color:var(--soft);margin-top:2px}
 .tile[aria-current=true] .pic{outline:2px solid var(--ink);outline-offset:3px}
 
@@ -80,7 +79,7 @@ h1 svg{width:24px;height:24px;flex:none}
 .row .sub{font-size:18px;line-height:1.25}
 .un .sub{font-weight:600}
 .row .who,.row .pre{font-size:15px;color:var(--soft);line-height:1.35}
-.row .pic{width:56px;height:56px;border-radius:13px;flex:none}
+.row .pic{width:44px;height:44px;border-radius:11px;flex:none}
 .row:hover,.row[aria-current=true]{background:var(--bg)}
 .row:focus-visible{outline-offset:-4px}
 
@@ -109,7 +108,7 @@ details.msg summary>span:last-child{margin-inline-start:auto;flex:none}
 #after{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}
 .star[aria-pressed=true] svg{fill:currentColor}
 #hold{min-height:100%;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;color:var(--soft);font-size:20px;padding:24px}
-#hold .pic{width:min(340px,60vw);aspect-ratio:4/5;max-height:62dvh;border-radius:32px}
+#hold .pic{width:150px;aspect-ratio:4/5;border-radius:24px}
 
 dialog{border:1.5px solid var(--line);padding:0;background:var(--card);color:var(--ink);border-radius:32px;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
 dialog::backdrop{background:#0008}
@@ -202,17 +201,16 @@ const accounts = [
   { server: 'Gmail b1fe13e5', kind: 'gmail' },
   { server: 'Gmail f05939c6', kind: 'gmail' },
   { server: 'Microsoft 365', kind: 'outlook' },
-].map((a, i) => ({ ...a, id: String(i), email: store.get('email.' + a.server) || '', items: [], next: null, error: null, busy: false }));
-// Claude has no iCloud connector. iCloud mail that is forwarded to Gmail or Outlook keeps its iCloud address, so it can be gathered here.
-const ICLOUD = 'to:(icloud.com OR me.com OR mac.com) -in:sent';
-const app = a => a.kind === 'gmail' ? 'Gmail' : 'Outlook';
-const name = a => a.email || (a.kind === 'gmail' ? 'Gmail account ' + (Number(a.id) + 1) : 'Outlook');
+  { server: 'Cuttle Mail', kind: 'icloud', id: 'icloud' }, // Cuttle Mail reads and sends for the viewer's iCloud mailbox.
+].map((a, i) => ({ id: String(i), mine: [], at: 0, ...a, email: store.get('email.' + a.server) || '', items: [], next: null, error: null, busy: false }));
+const app = a => ({ gmail: 'Gmail', outlook: 'Outlook', icloud: 'iCloud' })[a.kind];
+const name = a => a.email || (a.kind === 'gmail' ? 'Gmail account ' + (Number(a.id) + 1) : app(a));
 
 // The part before the @ tells the Gmail accounts apart in a small space.
-const short = a => a.kind === 'gmail' && a.email ? a.email.split('@')[0] : a.kind === 'gmail' ? name(a) : 'Outlook';
+const short = a => a.kind === 'gmail' && a.email ? a.email.split('@')[0] : a.kind === 'gmail' ? name(a) : app(a);
 
 let mcp = null, saver = null, look = VIEWS.includes(store.get('look')) ? store.get('look') : 'cards', listTop = 0, changed = 0;
-let view = { folder: FOLDERS[store.get('folder')] ? store.get('folder') : 'inbox', acct: store.get('acct') === 'icloud' || accounts.some(a => a.id === store.get('acct')) ? store.get('acct') : 'all', q: '' };
+let view = { folder: FOLDERS[store.get('folder')] ? store.get('folder') : 'inbox', acct: accounts.some(a => a.id === store.get('acct')) ? store.get('acct') : 'all', q: '' };
 let run = 0, opened = null, autoRead = true, toastTimer = 0;
 const gone = new Set();
 
@@ -255,6 +253,20 @@ function outlookItem(a, m) {
     cloud: cloud(m.recipients), snippet: tidy(m.summary), count: 1, url: https(m.webLink),
   };
 }
+function icloudItem(a, m) {
+  const from = person(m.from?.[0]);
+  return {
+    key: a.id + ':' + m.id, a, id: m.id, subject: tidy(m.subject), from: from.name, to: (m.to ?? []).map(x => person(x).name).join(', '),
+    date: when(m.date), unread: !!m.unread, star: !!m.flagged, inbox: m.mailbox === 'INBOX', cloud: true,
+    snippet: tidy(plain(String(m.preview ?? '').replace(/&#?\w*$/, ''))), count: 1, url: 'https://www.icloud.com/mail',
+  };
+}
+/** Splits "Name <a@b.c>" into its two parts. */
+function person(text) {
+  const m = /^\s*"?(.*?)"?\s*<([^<>]+)>\s*$/.exec(text ?? ''), addr = (m ? m[2] : String(text ?? '')).trim();
+  return { name: m?.[1] || addr, addr };
+}
+const isMine = (a, addr) => [a.email, ...a.mine].some(x => x && same(x, addr));
 
 /* Talking to the mail services */
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -263,7 +275,7 @@ async function read(a, tool, input, fresh) {
   const opts = { cache: fresh ? { staleTime: 0, refresh: true } : { staleTime: 60000 } };
   try { return await mcp.callTool(a.server, tool, input, opts); }
   catch (e) {
-    if (!e?.retryable) throw e;
+    if (!e?.retryable && !(e?.code === 'tool_error' && /didn't answer/i.test(said(e)))) throw e;
     await wait(Math.min(e.retryAfterMs ?? 1500, 15000) + Math.random() * 500);
     return mcp.callTool(a.server, tool, input, opts);
   }
@@ -272,7 +284,8 @@ const act = (a, tool, input) => mcp.callTool(a.server, tool, input, { cache: fal
 const said = e => String(e?.message ?? '').slice(0, 220);
 function explain(a, e) {
   switch (e?.code) {
-    case 'needs_reauth': return `${app(a)} needs you to sign in again. Reconnect it in Claude's connector settings.`;
+    case 'no_icloud': return 'Your iCloud mailbox isn\'t in Cuttle Mail right now. Add it there, then try again.';
+    case 'needs_reauth': return `${a.kind === 'icloud' ? a.server : app(a)} needs you to sign in again. Reconnect it in Claude's connector settings.`;
     case 'server_not_connected': case 'server_not_found': return `This account isn't connected in Claude right now.`;
     case 'selection_required': return `Claude needs you to choose which ${app(a)} account to use.`;
     case 'not_in_manifest': case 'approval_required': case 'consent_required': return `Minimal Mail wasn't allowed to do this. Try again and choose Allow.`;
@@ -285,15 +298,19 @@ function explain(a, e) {
   }
 }
 
-function gmailQuery() {
-  const base = view.q || { inbox: 'in:inbox', archive: 'in:archive', starred: 'is:starred', sent: 'in:sent', trash: 'in:trash' }[view.folder];
-  return view.acct === 'icloud' ? `${view.q ? `(${base})` : base} ${ICLOUD}` : base;
-}
-function outlookQuery() {
-  if (view.acct === 'icloud' && view.q) return { query: view.q, recipient: 'icloud.com' };
-  if (view.acct === 'icloud' && view.folder !== 'starred') return { recipient: 'icloud.com', folderName: { archive: 'Archive', trash: 'Deleted Items' }[view.folder] ?? 'Inbox' };
-  if (view.q) return { query: view.q };
-  return { inbox: { order: 'newest' }, archive: { folderName: 'Archive' }, starred: { flagStatus: 'flagged' }, sent: { folderName: 'Sent Items' }, trash: { folderName: 'Deleted Items' } }[view.folder];
+const gmailQuery = () => view.q || { inbox: 'in:inbox', archive: 'in:archive', starred: 'is:starred', sent: 'in:sent', trash: 'in:trash' }[view.folder];
+const outlookQuery = () => view.q ? { query: view.q } : { inbox: { order: 'newest' }, archive: { folderName: 'Archive' }, starred: { flagStatus: 'flagged' }, sent: { folderName: 'Sent Items' }, trash: { folderName: 'Deleted Items' } }[view.folder];
+const icloudQuery = () => view.q ? { text: view.q, not_in: ['drafts'] } : { inbox: { in: 'inbox' }, archive: { in: 'archive' }, starred: { flagged: true, not_in: ['trash'] }, sent: { in: ['sent', 'Sent Messages'] }, trash: { in: 'trash' } }[view.folder];
+/** Cuttle Mail can hold several mailboxes. This finds the iCloud one, and the addresses it sends from. */
+async function findCloud(a) {
+  if (!a.email || !a.checked) {
+    const p = (await read(a, 'account_status', {})).payload ?? {};
+    const box = (p.accounts ?? [p]).find(x => x.provider === 'icloud');
+    if (!box) throw { code: 'no_icloud' };
+    learn(a, box.mailbox ?? box.account); a.checked = true;
+    read(a, 'list_identities', { account: a.email }).then(r => { a.mine = (r.payload?.identities ?? []).map(x => x.email); }, () => {});
+  }
+  return a.email;
 }
 async function fetchPage(a, next, fresh) {
   if (a.kind === 'gmail') {
@@ -303,9 +320,14 @@ async function fetchPage(a, next, fresh) {
     const p = (await read(a, 'search_threads', input, fresh)).payload ?? {};
     return { items: (p.threads ?? []).map(t => gmailItem(a, t)).filter(Boolean), next: p.nextPageToken || null };
   }
+  if (a.kind === 'icloud') {
+    const p = (await read(a, 'search_emails', { account: await findCloud(a), where: icloudQuery(), limit: PAGE, ...next }, fresh)).payload ?? {};
+    return { items: (p.rows ?? []).map(m => icloudItem(a, m)), next: p.has_more && p.next_offset ? { offset: p.next_offset } : null };
+  }
   const input = next ? { ...outlookQuery(), limit: PAGE, ...next } : { ...outlookQuery(), limit: PAGE };
   const res = await read(a, 'outlook_email_search', input, fresh);
-  let out = [], more = null;
+  const out = [];
+  let more = null;
   for (const b of res.content ?? []) {
     if (b.type !== 'text') continue;
     let v; try { v = JSON.parse(b.text); } catch { continue; }
@@ -315,12 +337,9 @@ async function fetchPage(a, next, fresh) {
       else if (m?.nextOffset != null) more = { offset: m.nextOffset };
     }
   }
-  // Outlook can't look for flagged mail by recipient, so that is picked out here.
-  if (view.acct === 'icloud') out = out.filter(i => i.cloud);
   return { items: out, next: more };
 }
-const noSent = () => view.acct === 'icloud' && view.folder === 'sent' && !view.q;
-const active = () => noSent() ? [] : accounts.filter(a => view.acct === 'all' || view.acct === 'icloud' || view.acct === a.id);
+const active = () => accounts.filter(a => view.acct === 'all' || view.acct === a.id);
 async function load(a, { more, fresh } = {}) {
   const mine = run;
   a.busy = true; draw();
@@ -335,7 +354,7 @@ async function load(a, { more, fresh } = {}) {
     if (more) a.deep = true;
     if (more || !keep.length) { a.next = got.next; if (!more) a.deep = false; }
     a.items = [...fine, ...keep];
-    a.error = null;
+    a.error = null; a.at = Date.now();
     store.set('ok.' + a.server, 1);
   } catch (e) {
     if (mine !== run) return;
@@ -345,10 +364,10 @@ async function load(a, { more, fresh } = {}) {
     if (mine === run) { a.busy = false; draw(); }
   }
 }
-async function loadAll(fresh) {
+async function loadAll(fresh, which = () => true) {
   if (!mcp) return;
   // Accounts that haven't been allowed yet go one by one, so their questions don't collide.
-  const known = active().filter(a => store.get('ok.' + a.server)), first = active().filter(a => !known.includes(a));
+  const on = active().filter(which), known = on.filter(a => store.get('ok.' + a.server)), first = on.filter(a => !known.includes(a));
   const mine = run;
   await Promise.all(known.map(a => load(a, { fresh })));
   for (const a of first) if (mine === run) await load(a, { fresh });
@@ -371,7 +390,10 @@ function go(change) {
 
 /** With several accounts, show only as far back as every account has loaded, so the order is right. */
 function visible() {
-  const on = active(), all = on.flatMap(a => a.items).sort((x, y) => y.date - x.date);
+  const on = active(), own = on.length > 1 ? accounts.find(a => a.kind === 'icloud').items : [];
+  // A forwarded copy of mail that is already here from iCloud itself is shown once.
+  const copy = i => i.cloud && i.a.kind !== 'icloud' && own.some(o => o.subject === i.subject && Math.abs(o.date - i.date) < 3e5);
+  const all = on.flatMap(a => a.items).filter(i => !copy(i)).sort((x, y) => y.date - x.date);
   if (view.q) return all;
   const edge = Math.max(0, ...on.filter(a => a.next && a.items.length && !a.error).map(a => a.items.reduce((m, i) => Math.min(m, i.date), Infinity)));
   return all.filter(i => i.date >= edge);
@@ -390,10 +412,11 @@ async function loadMore() {
 function drawNav() {
   const btn = (cls, on, label, click) => h('button', { class: cls, 'aria-pressed': String(on), on: { click } }, label);
   $('tabs').replaceChildren(...Object.entries(FOLDERS).map(([k, v]) => btn('pill', view.folder === k && !view.q, v, () => { $('q').value = ''; go({ folder: k, q: '' }); })));
-  $('chips').replaceChildren(btn('', view.acct === 'all', 'All', () => go({ acct: 'all' })), btn('', view.acct === 'icloud', 'iCloud', () => go({ acct: 'icloud' })),
-    ...[...accounts].sort((a, b) => (a.kind === 'gmail') - (b.kind === 'gmail')).map(a => btn('', view.acct === a.id, short(a), () => go({ acct: a.id }))));
+  const order = ['icloud', 'outlook', 'gmail'];
+  $('chips').replaceChildren(btn('', view.acct === 'all', 'All', () => go({ acct: 'all' })),
+    ...[...accounts].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)).map(a => btn('', view.acct === a.id, short(a), () => go({ acct: a.id }))));
 }
-const mixed = () => view.acct === 'all' || view.acct === 'icloud';
+const mixed = () => view.acct === 'all';
 function drawItem(i) {
   const sent = view.folder === 'sent' && !view.q, who = sent ? 'To ' + (i.to || 'no one') : i.from || 'Unknown sender';
   const pic = (...kids) => h('span', { class: 'pic ' + ART[[...who].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 9973, 7) % ART.length] }, ...kids);
@@ -404,7 +427,7 @@ function drawItem(i) {
   if (look === 'grid') return h('button', props('tile'), pic(), h('span', { class: 'sub', dir: 'auto' }, subject), h('span', { class: 'who cut' }, fresh, from), h('span', { class: 'who cut', style: 'margin:0' }, stamp(i.date) + where));
   const tag = i.cloud ? 'iCloud' : app(i.a);
   return h('button', props('card'), pic(h('span', { class: 'tag' }, tag)), h('span', { class: 'who cut' }, from), h('span', { class: 'sub', dir: 'auto' }, subject),
-    h('span', { class: 'ft' }, h('span', { class: 'cut' }, fresh, stamp(i.date) + where), h('i', {}, 'Open')));
+    h('span', { class: 'ft cut' }, fresh, stamp(i.date) + where));
 }
 /** The list view files mail under the day or month it came. */
 function drawList(list) {
@@ -437,11 +460,6 @@ function draw() {
     ...bad.map(a => h('div', { class: 'note' }, h('b', {}, name(a)), h('span', { class: 'small' }, explain(a, a.error)),
       a.error.code === 'needs_reauth' || a.error.code === 'server_not_connected' ? h('a', { class: 'small', href: 'https://claude.ai/customize/connectors', target: '_blank', rel: 'noopener' }, 'Open connector settings') : null,
       h('button', { class: 'pill', on: { click: () => load(a, { fresh: true }) } }, 'Try again'))),
-    ...(noSent() ? [h('p', { class: 'empty' }, 'Replies to iCloud mail go out from Gmail or Outlook, so look in their Sent folders.')] : []),
-    ...(view.acct === 'icloud' && view.folder === 'inbox' && !view.q && !busy && mcp && !bad.length && Date.now() - (list[0]?.date ?? 0) > 3 * 864e5 && Date.now() > (store.get('hideTip') ?? 0) ? [h('div', { class: 'note' },
-      h('b', {}, list.length ? `Newest iCloud mail here: ${stamp(list[0].date)}` : 'No iCloud mail here yet'),
-      h('span', { class: 'small' }, 'New mail shows up when iCloud forwards it. On iCloud.com, open Mail, then Settings, Mail Forwarding, and enter your Outlook address or one of your Gmail addresses.'),
-      h('div', { class: 'end', style: 'margin:0' }, h('a', { class: 'pill', href: 'https://www.icloud.com/mail', target: '_blank', rel: 'noopener' }, 'Open iCloud Mail'), h('button', { on: { click: () => { store.set('hideTip', Date.now() + 7 * 864e5); draw(); } } }, 'Hide')))] : []),
     ...drawList(list),
     ...(!list.length && !busy && mcp && bad.length < on.length ? [h('p', { class: 'empty' }, view.q ? 'Nothing matches that search.' : view.folder === 'archive' ? 'Nothing archived here yet.' : 'Nothing here. Enjoy the quiet.')] : []),
     ...(on.some(a => a.next && !a.error) ? [h('button', { id: 'more', class: 'pill', disabled: busy, on: { click: loadMore } }, 'Show older mail')] : []));
@@ -469,6 +487,12 @@ async function fetchMail(i) {
     if (!m?.id) throw { code: 'tool_error', message: 'the message came back empty.' };
     const p = x => ({ name: x?.name || x?.address || '', addr: x?.address || '' });
     return [{ id: m.id, subject: m.subject, from: p(m.sender), to: (m.toRecipients ?? []).map(p), cc: (m.ccRecipients ?? []).map(p), date: when(m.receivedDateTime), html: m.body?.contentType === 'html' ? m.body.content : null, text: m.body?.contentType === 'html' ? '' : m.body?.content ?? '', files: [], hidden: m.hasAttachments }];
+  }
+  if (i.a.kind === 'icloud') {
+    const p = (await read(i.a, 'read_thread', { account: await findCloud(i.a), message_id: i.id, max_chars: 60000 })).payload;
+    if (!p?.messages?.length) throw { code: 'tool_error', message: 'the message came back empty.' };
+    // Cuttle Mail lists files for the whole conversation, so the note about them goes under the last message.
+    return p.messages.map((m, n, all) => ({ id: m.message_id, subject: p.subject, from: person(m.from?.[0]), to: (m.to ?? []).map(person), cc: (m.cc ?? []).map(person), date: when(m.date), unread: !!m.unread, html: null, text: m.body ?? '', files: [], hidden: n === all.length - 1 && p.attachments?.length > 0, long: m.truncated }));
   }
   let p, full = true;
   try { p = (await read(i.a, 'get_thread', { threadId: i.id, messageFormat: 'FULL_CONTENT' })).payload; }
@@ -523,26 +547,28 @@ async function saveFile(a, m, f, btn) {
     toast(['rejected_extension', 'extension_not_enabled'].includes(e?.code) ? `This kind of file can't be saved here. Open the message in ${app(a)} instead.` : `Couldn't get that file. Open the message in ${app(a)} instead.`);
   } finally { btn.disabled = false; btn.textContent = label; }
 }
+/** iCloud replies always go to the other person, even when your own mail is the newest. */
+const answerTo = (a, mail) => (a.kind === 'icloud' && mail.findLast(m => !isMine(a, m.from.addr))) || mail.at(-1);
 function drawMail() {
-  const { item: i, mail } = opened, a = i.a, g = a.kind === 'gmail', b = (t, click) => h('button', { class: 'pill', on: { click } }, t);
-  const last = mail.at(-1), own = same(last.from.addr, a.email), trash = view.folder === 'trash' && !view.q, filed = view.folder === 'archive' && !view.q;
-  const more = new Set([...last.to, ...last.cc].map(x => x.addr.toLowerCase()).filter(x => x && !same(x, a.email) && !same(x, last.from.addr))).size;
+  const { item: i, mail } = opened, a = i.a, g = a.kind !== 'outlook', b = (t, click) => h('button', { class: 'pill', on: { click } }, t);
+  const last = answerTo(a, mail), own = isMine(a, last.from.addr), trash = view.folder === 'trash' && !view.q, filed = view.folder === 'archive' && !view.q;
+  const more = new Set([...last.to, ...last.cc].map(x => x.addr.toLowerCase()).filter(x => x && !isMine(a, x) && !same(x, last.from.addr))).size;
   $('read').replaceChildren(
     h('div', { id: 'tools' }, backBtn(), h('i'),
       g && i.inbox ? round('check', 'Archive', () => remove('archive')) : g && filed ? round('inbox', 'Move to inbox', () => remove('inbox')) : null, trash ? null : round('bin', 'Delete', () => remove('trash')),
       g ? round('star', i.star ? 'Remove star' : 'Star', star, { class: 'round star', 'aria-pressed': String(i.star) }) : null,
-      g || !own ? h('button', { class: 'pill solid', on: { click: () => reply(false) } }, 'Reply') : null),
+      a.kind === 'gmail' || !own ? h('button', { class: 'pill solid', on: { click: () => reply(false) } }, 'Reply') : null),
     h('article', { id: 'mail' }, h('p', { class: 'small soft cut' }, name(a)), h('h2', { dir: 'auto' }, tidy(last.subject) || i.subject || '(no subject)'),
       mail.map((m, n) => {
         const d = h('details', { class: 'msg', open: n === mail.length - 1 || m.unread }, h('summary', {}, h('b', { class: 'cut' }, m.from.name || 'Unknown sender'), h('span', { class: 'small soft cut' }, m.from.name === m.from.addr ? '' : m.from.addr), h('span', { class: 'small soft' }, stamp(m.date, true))));
         const fill = () => { if (d.open && d.children.length === 1) d.append(
           h('p', { class: 'small soft to' }, 'To ' + (m.to.map(x => x.name).join(', ') || 'undisclosed recipients') + (m.cc.length ? ', cc ' + m.cc.map(x => x.name).join(', ') : '')), bodyOf(m),
           m.files.length ? h('div', { class: 'files' }, m.files.map(f => saver ? h('button', { class: 'pill cut', on: { click: ev => saveFile(a, m, f, ev.currentTarget) } }, 'Save ' + f.filename) : h('span', { class: 'small soft' }, f.filename))) : '',
-          m.hidden ? h('p', { class: 'small soft', style: 'margin-top:14px' }, 'This message has files. Open it in Outlook to get them.') : ''); };
+          m.hidden ? h('p', { class: 'small soft', style: 'margin-top:14px' }, `This ${a.kind === 'icloud' ? 'conversation' : 'message'} has files. Open it in ${app(a)} to get them.`) : '', m.long ? h('p', { class: 'small soft', style: 'margin-top:14px' }, 'This message is longer than fits here. Open it in iCloud to read the rest.') : ''); };
         d.addEventListener('toggle', fill); fill();
         return d;
       }),
-      h('div', { id: 'after' }, g && more ? b('Reply all', () => reply(true)) : null, b('Forward', forward), b('Mark unread', unread),
+      h('div', { id: 'after' }, g && more && (a.kind === 'gmail' || !own) ? b('Reply all', () => reply(true)) : null, b('Forward', forward), b('Mark unread', unread),
         i.url ? h('a', { class: 'pill', href: i.url, target: '_blank', rel: 'noopener' }, `Open in ${app(a)}`) : null)));
 }
 async function openMail(i) {
@@ -563,7 +589,7 @@ async function openMail(i) {
   }
   if (i.unread && autoRead) {
     try {
-      await (i.a.kind === 'gmail' ? act(i.a, 'unlabel_thread', { threadId: i.id, labelIds: ['UNREAD'] }) : act(i.a, 'outlook_modify_labels', { messageId: i.id, readState: 'read' }));
+      await (i.a.kind === 'icloud' ? act(i.a, 'mark_emails', { ids: [i.id], read: true }) : i.a.kind === 'gmail' ? act(i.a, 'unlabel_thread', { threadId: i.id, labelIds: ['UNREAD'] }) : act(i.a, 'outlook_modify_labels', { messageId: i.id, readState: 'read' }));
       i.unread = false; changed = Date.now(); draw();
     } catch (e) { if (['approval_required', 'not_in_manifest', 'blocked_by_policy', 'consent_required'].includes(e?.code)) autoRead = false; }
   }
@@ -575,6 +601,7 @@ async function change(i, work, done, undo) {
   draw();
 }
 function remove(how) {
+  if (opened.item.a.kind === 'icloud') return moveCloud(how);
   const i = opened.item, a = i.a, g = a.kind === 'gmail', wasIn = i.inbox, mine = run;
   const hide = () => { gone.add(i.key); a.items = a.items.filter(x => x.key !== i.key); };
   const show = () => { gone.delete(i.key); if (mine === run && !a.items.some(x => x.key === i.key)) a.items.push(i); draw(); };
@@ -589,14 +616,27 @@ function remove(how) {
   }, () => { show(); toast('Put back.'); });
   change(i, work, () => toast(how === 'archive' ? 'Archived.' : how === 'inbox' ? 'Moved to your inbox.' : g ? 'Moved to Trash.' : 'Moved to Deleted Items in Outlook.', back), show);
 }
+/** iCloud gives a mail a new id each time it moves, and Undo needs that one. */
+function moveCloud(how) {
+  const i = opened.item, a = i.a, mine = run, from = i.inbox ? 'inbox' : 'archive', canUndo = i.inbox || view.folder === 'archive';
+  let id = null;
+  const hide = () => { gone.add(i.key); a.items = a.items.filter(x => x.key !== i.key); };
+  const show = () => { gone.delete(i.key); if (mine === run && !a.items.some(x => x.key === i.key)) a.items.push(i); draw(); };
+  const undo = () => change(i, () => act(a, 'move_emails', { ids: [id], to: from }), () => { toast('Put back.'); if (mine === run) load(a, { fresh: true }); });
+  hide(); closeMail(); draw();
+  change(i, async () => {
+    const p = (await act(a, 'move_emails', { ids: [i.id], to: how })).payload;
+    id = (JSON.stringify(p?.new_ids ?? null).match(/m[\da-f]+\.i\.[\w.:-]+/g) ?? []).find(x => x !== i.id) ?? null;
+  }, () => toast({ archive: 'Archived.', inbox: 'Moved to your inbox.', trash: 'Moved to Trash.' }[how], id && canUndo ? undo : null), show);
+}
 function star() {
   const i = opened.item, now = !i.star, last = opened.mail.at(-1), here = opened;
-  change(i, () => now ? act(i.a, 'update_message_labels', { messageId: last.id, addLabelIds: ['STARRED'] }) : act(i.a, 'unlabel_thread', { threadId: i.id, labelIds: ['STARRED'] }),
+  change(i, () => i.a.kind === 'icloud' ? act(i.a, 'mark_emails', { ids: [i.id], flagged: now }) : now ? act(i.a, 'update_message_labels', { messageId: last.id, addLabelIds: ['STARRED'] }) : act(i.a, 'unlabel_thread', { threadId: i.id, labelIds: ['STARRED'] }),
     () => { i.star = now; if (opened === here) drawMail(); });
 }
 function unread() {
   const i = opened.item, last = opened.mail.at(-1);
-  change(i, () => i.a.kind === 'gmail' ? act(i.a, 'update_message_labels', { messageId: last.id, addLabelIds: ['UNREAD'] }) : act(i.a, 'outlook_modify_labels', { messageId: i.id, readState: 'unread' }),
+  change(i, () => i.a.kind === 'icloud' ? act(i.a, 'mark_emails', { ids: [i.id], read: false }) : i.a.kind === 'gmail' ? act(i.a, 'update_message_labels', { messageId: last.id, addLabelIds: ['UNREAD'] }) : act(i.a, 'outlook_modify_labels', { messageId: i.id, readState: 'unread' }),
     () => { i.unread = true; closeMail(); toast('Marked unread.'); });
 }
 
@@ -607,7 +647,7 @@ const blank = () => ({ mode: 'new', from: accounts.some(a => a.id === view.acct)
 const joinTo = list => [...new Map(list.filter(x => x.addr).map(x => [x.addr.toLowerCase(), x.addr])).values()].join(', ');
 function showDraft(d) {
   draft = d; keepDraft();
-  const re = d.mode !== 'new', out = accounts.find(a => a.id === d.from)?.kind === 'outlook';
+  const re = d.mode !== 'new', out = accounts.find(a => a.id === d.from)?.kind !== 'gmail';
   $('boxT').textContent = re ? 'Reply' : 'New message';
   $('cFrom').replaceChildren(...accounts.map(a => h('option', { value: a.id }, name(a))));
   for (const [k, id] of Object.entries(F)) $(id).value = d[k] ?? '';
@@ -630,11 +670,11 @@ function start(d) {
   else showDraft(d);
 }
 function reply(all) {
-  const { item: i, mail } = opened, a = i.a, m = mail.at(-1), own = same(m.from.addr, a.email);
-  const not = list => list.filter(x => !same(x.addr, a.email));
+  const { item: i, mail } = opened, a = i.a, m = answerTo(a, mail), own = isMine(a, m.from.addr);
+  const not = list => list.filter(x => !isMine(a, x.addr));
   const to = joinTo(own ? m.to : all ? [m.from, ...not(m.to)] : [m.from]), cc = all ? joinTo(not(m.cc)) : '';
   const s = tidy(m.subject);
-  start({ mode: all ? 'all' : 'reply', mid: m.id, own, from: a.id, to, cc, to0: to, cc0: cc, bcc: '', subject: /^re:/i.test(s) ? s : 'Re: ' + s, body: '' });
+  start({ mode: all ? 'all' : 'reply', mid: m.id, own, from: a.id, to: a.kind === 'icloud' && cc ? `${to}, ${cc}` : to, cc, to0: to, cc0: cc, bcc: '', subject: /^re:/i.test(s) ? s : 'Re: ' + s, body: '' });
 }
 function forward() {
   const { item: i, mail } = opened, m = mail.at(-1), s = tidy(m.subject);
@@ -664,8 +704,17 @@ async function send() {
   const extra = { ...(cc.length ? { cc } : {}), ...(bcc.length ? { bcc } : {}) };
   sending = true; $('send').disabled = $('drop').disabled = true; $('send').textContent = 'Sending…'; $('say').textContent = '';
   let step = 'send';
+  const c = a.kind === 'icloud';
   try {
-    if (d.mode === 'new') await act(a, g ? 'send_message' : 'outlook_send_mail', { to, ...extra, subject: d.subject, body: d.body });
+    if (c) {
+      step = 'draft';
+      const mail = d.mode === 'new' ? { kind: 'new', to, ...extra, subject: d.subject } : { kind: d.mode === 'all' ? 'reply_all' : 'reply', message_id: d.mid };
+      const p = (await act(a, 'save_drafts', { account: await findCloud(a), drafts: [{ ...mail, body: d.body, format: 'text', signature: false }] })).payload;
+      const one = p?.drafts?.[0] ?? p?.results?.[0] ?? p, id = one?.draft_id ?? one?.id ?? p?.draft_ids?.[0];
+      if (!id) throw { code: 'no_id' };
+      step = 'send';
+      await act(a, 'send_drafts', { account: a.email, draft_ids: [id] });
+    } else if (d.mode === 'new') await act(a, g ? 'send_message' : 'outlook_send_mail', { to, ...extra, subject: d.subject, body: d.body });
     else if (g) {
       const input = { messageId: d.mid, body: d.body, replyAll: d.mode === 'all', ...(bcc.length ? { bcc } : {}) };
       if (d.own || d.to !== d.to0 || d.cc !== d.cc0) Object.assign(input, { replyAll: false, to, ...(cc.length ? { cc } : {}) });
@@ -678,12 +727,12 @@ async function send() {
       step = 'send';
       await act(a, 'outlook_send_draft', { messageId: id });
     }
-    store.set('from', a.id); draft = null; keepDraft(); $('box').close(); toast('Sent.');
+    store.set('from', a.id); draft = null; keepDraft(); $('box').close(); toast(c ? 'On its way. iCloud mail goes out within a minute.' : 'Sent.');
     if (view.folder === 'sent') loadAll(true);
   } catch (e) {
-    const outDraft = !g && d.mode !== 'new';
-    $('say').textContent = step === 'draft' ? (e?.code === 'no_id' ? 'Your reply is saved in Outlook Drafts. Open Outlook to send it.' : 'Not sent. ' + explain(a, e))
-      : NOT_RUN.includes(e?.code) || e?.code === 'tool_error' ? 'Not sent. ' + explain(a, e) + (outDraft ? ' Your reply is saved in Outlook Drafts.' : '')
+    const outDraft = c || !g && d.mode !== 'new';
+    $('say').textContent = step === 'draft' ? (e?.code === 'no_id' ? `Your message is saved in ${app(a)} Drafts. Open ${app(a)} to send it.` : 'Not sent. ' + explain(a, e))
+      : NOT_RUN.includes(e?.code) || e?.code === 'tool_error' ? 'Not sent. ' + explain(a, e) + (outDraft ? ` Your message is saved in ${app(a)} Drafts.` : '')
       : `${app(a)} didn't confirm this. Check your Sent folder before you send it again.`;
   } finally { sending = false; $('send').disabled = $('drop').disabled = false; $('send').textContent = 'Send'; }
 }
@@ -706,7 +755,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '/') { e.preventDefault(); search(true); }
   if (e.key === 'c') { e.preventDefault(); compose(); }
 });
-setInterval(() => { if (mcp && !document.hidden && !sending && !active().some(a => a.busy)) loadAll(true); }, 180000);
+setInterval(() => { if (mcp && !document.hidden && !sending && !active().some(a => a.busy)) loadAll(true, a => a.kind !== 'icloud' || Date.now() - a.at > 6e5); }, 180000);
 
 const hot = window.claude?.hot;
 async function boot(data) {
