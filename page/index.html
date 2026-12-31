@@ -3,140 +3,148 @@
 <head>
 <meta charset="utf-8">
 <title>Minimal Mail</title>
-<meta name="claude:search" content="A private email app in one page. It shows the viewer's own Gmail and Outlook inboxes together or one at a time, through their connected accounts, gathers forwarded iCloud mail in one view, and lets them search, read, star, archive, delete, reply, forward and write mail. A calm black-ink-on-paper look with storybook serif type, pill filters, and an optional view of large halftone cards. Also: mail client, unified inbox, webmail.">
+<meta name="claude:search" content="A private email app in one page. It shows the viewer's own Gmail and Outlook inboxes together or one at a time, through their connected accounts, gathers forwarded iCloud mail in one view, and lets them search, read, star, archive, delete, reply, forward and write mail, with a section for archived mail. Gray paper, serif type, black pill filters and dithered black-and-white pictures, as large cards, a two-column grid or a list. Also: mail client, unified inbox, webmail.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Roboto+Mono:wght@500&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#efeee9,#171716);--card:light-dark(#f8f7f3,#20201f);--ink:light-dark(#111,#f2f2ee);--soft:light-dark(#66665f,#a3a39d);--line:light-dark(#cbcbc5,#42423f);--sel:light-dark(#e2e1da,#2a2a28);--dot:light-dark(#2f7d4f,#6cc392);--warn:light-dark(#a32a12,#ff9d85);--serif:Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif}
+:root{color-scheme:light dark;--bg:light-dark(#ececea,#141413);--card:light-dark(#f1f1ee,#1b1b1a);--ink:light-dark(#141414,#ececea);--soft:light-dark(#62625f,#989893);--line:light-dark(#bcbcb8,#454542);--new:light-dark(#3c7549,#6fae7c);--warn:light-dark(#a32a12,#ff9d85);--serif:Newsreader,"Iowan Old Style",Charter,Georgia,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--serif);overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 var(--serif);overflow:hidden;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0}
 button{cursor:pointer;min-height:44px}
 button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:2px solid var(--dot);outline-offset:2px}
-h1,h2,p{margin:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+h1,h2,h3,p{margin:0}
 a{color:inherit}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+.flower{fill:currentColor;stroke:none}
 .soft{color:var(--soft)}.small{font-size:15px}
 .cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.round{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;flex:none}
-.pill{border:1.5px solid var(--line);border-radius:99px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
+.round{width:48px;height:48px;border-radius:17px;border:1.5px solid var(--line);display:grid;place-items:center;flex:none}
+.pill{border:1.5px solid var(--line);border-radius:99px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding-top:.12em;text-decoration:none}
 .round:hover,.pill:hover{border-color:var(--ink)}
-.solid,.round[aria-pressed=true],.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.brand{font-weight:700;letter-spacing:-.5px;line-height:1.05;white-space:nowrap}
+.solid,.round[aria-pressed=true],.pill[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pic{display:block;background:var(--line) center/cover}
+.mailbox{background-image:url(art/mailbox.png)}.notebook{background-image:url(art/notebook.png)}.plane{background-image:url(art/plane.png)}.bottle{background-image:url(art/bottle.png)}.letters{background-image:url(art/letters.png)}.moon{background-image:url(art/moon.png)}.desk{background-image:url(art/desk.png)}
 
-#app{height:100%;display:grid;grid-template-columns:256px minmax(340px,430px) minmax(0,1fr)}
-#side{padding:24px 16px;display:flex;flex-direction:column;overflow-y:auto}
-#side .brand{font-size:27px;padding:0 12px 22px}
-#side .solid{margin:0 8px 20px}
-#side h2{font-size:15px;font-weight:400;color:var(--soft);padding:22px 12px 4px}
-#side nav{display:grid}
-#side nav button{text-align:start;padding:0 12px;border-radius:12px;color:var(--soft)}
-#side nav button:hover{color:var(--ink)}
-#side nav button[aria-pressed=true]{color:var(--ink);font-weight:700;background:var(--sel)}
-
-#list{position:relative;border-inline:1px solid var(--line);display:flex;flex-direction:column;height:100%;overflow:hidden}
-#top{display:flex;align-items:center;gap:8px;padding:20px 20px 8px}
-#title{flex:1;font-size:clamp(22px,6.4vw,30px);font-weight:700;letter-spacing:-.5px;line-height:1.05}
-#name,.tabs,.chips{display:none}
-#find{padding:4px 20px 6px}
-#q{width:100%;height:46px;font-size:17px;border:1.5px solid var(--line);border-radius:99px;padding:0 20px;appearance:none}
+#app{height:100%;display:grid;grid-template-columns:minmax(400px,500px) minmax(0,1fr)}
+#list{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 24px;scroll-padding-top:90px;display:flex;flex-direction:column}
+#list>*{flex:none}
+#top{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:9px;margin:0 -4px 6px 0;padding:20px 4px 12px}
+h1{flex:1;font-size:clamp(25px,7.6vw,32px);line-height:1.05;font-weight:600;display:flex;align-items:center;gap:9px;white-space:nowrap}
+h1 svg{width:24px;height:24px;flex:none}
+#find{margin-bottom:16px}
+#q{width:100%;height:48px;border:1.5px solid var(--line);border-radius:99px;padding:0 20px;appearance:none}
 ::placeholder{color:var(--soft);opacity:1}
-.tabs{gap:22px;padding:0 20px}
-.tabs button{color:var(--soft);border-bottom:2px solid transparent}
-.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
-.chips{gap:8px;padding:12px 20px 4px;overflow-x:auto;scrollbar-width:thin;flex:none}
-.chip{flex:none;border:1.5px solid var(--line);border-radius:99px;padding:0 17px;font-size:16px}
-#state{padding:6px 20px 8px}
-#rows{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 110px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:start;padding:14px 0 14px 18px;border-bottom:1px solid var(--line);position:relative}
-.row .who,.row time{font-size:15px;color:var(--soft)}
-.row .sub{grid-column:1/3;font-size:18px;line-height:1.35}
-.row .pre{grid-column:1/3;font-size:15px;color:var(--soft)}
-.un .sub,.un .who{font-weight:700;color:var(--ink)}
-.row.un::before{content:"";position:absolute;left:0;top:22px;width:8px;height:8px;border-radius:50%;background:var(--dot)}
-.row:hover{border-color:var(--ink)}
-.row[aria-current=true]{background:var(--sel);box-shadow:-20px 0 var(--sel),20px 0 var(--sel)}
-#rows.cards{scroll-snap-type:y mandatory;padding:4px 20px 20px}
-.card{display:flex;flex-direction:column;align-items:center;width:100%;height:calc(100% - 26px);margin-bottom:14px;scroll-snap-align:start;border:1.5px solid var(--line);border-radius:36px;padding:14px 14px 20px;text-align:center;background:var(--card);overflow:hidden}
+#list nav{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding:2px 24px}
+#list nav::-webkit-scrollbar{display:none}
+#tabs{gap:8px}
+#tabs .pill{flex:none;color:var(--soft)}
+#tabs .pill[aria-pressed=true]{color:var(--bg)}
+#chips{gap:0 20px;margin-top:6px}
+#chips button{flex:none;color:var(--soft);font-size:16px}
+#chips button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}
+#line{display:flex;align-items:center;gap:18px;margin:0 4px 6px;color:var(--soft);font-size:15px}
+#state{flex:1}
+#line button{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+.card{display:flex;flex-direction:column;align-items:center;width:100%;text-align:center;background:var(--card);border:1.5px solid var(--line);border-radius:32px;padding:14px 14px 12px;margin-bottom:16px}
 .card:hover,.card[aria-current=true]{border-color:var(--ink)}
-.hero{flex:1;min-height:60px;width:100%;border-radius:24px;position:relative;background:radial-gradient(#0008 1.1px,transparent 1.6px) 0 0/5px 5px,var(--art)}
-.tag{position:absolute;top:12px;right:12px;max-width:calc(100% - 24px);background:var(--bg);border-radius:99px;padding:4px 14px;font-size:15px}
-.by{margin-top:16px;max-width:100%;color:var(--soft);font-size:16px}
-.by b{display:inline-grid;place-items:center;width:23px;height:23px;background:var(--ink);color:var(--bg);font-size:13px;border-radius:5px;margin-inline-end:7px}
-.card .sub{font-size:26px;font-weight:700;line-height:1.18;margin-top:8px;padding:0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.card .pre{color:var(--soft);font-size:16px;margin-top:10px;padding:0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.card .new{color:var(--dot);font-weight:700}
-.note{margin:12px 0;padding:16px 18px;border:1.5px solid var(--line);border-radius:22px;display:grid;gap:8px;justify-items:start;overflow-wrap:anywhere}
+.card:active,.tile:active{opacity:.7}
+.card .pic{position:relative;width:100%;aspect-ratio:4/5;max-height:max(240px,56dvh);border-radius:22px}
+.tag{position:absolute;top:12px;right:12px;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:5px 13px;font:500 12px "Roboto Mono",ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase}
+.card .who{margin-top:14px;font-size:16px;max-width:100%}
+.card .sub{font-size:clamp(25px,7.4vw,30px);line-height:1.12;font-weight:600;margin:4px 0 14px;max-width:100%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ft{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;color:var(--soft);font-size:15px;padding-inline-start:4px}
+.ft i{font-style:normal;color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:8px 18px;flex:none}
+.new{color:var(--new);font-weight:600}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px;align-content:start}
+.grid>:not(.tile){grid-column:1/-1}
+.tile{text-align:start;align-self:start}
+.tile .pic{width:100%;aspect-ratio:4/5;border-radius:24px;margin-bottom:9px}
+.tile .sub{font-size:19px;line-height:1.2;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tile .who{display:block;font-size:15px;color:var(--soft);margin-top:2px}
+.tile[aria-current=true] .pic{outline:2px solid var(--ink);outline-offset:3px}
+
+#rows h3{font-size:15px;font-weight:400;color:var(--soft);margin:22px 4px 8px}
+#rows h3:first-child{margin-top:4px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:24px;overflow:hidden}
+.row{display:flex;gap:14px;align-items:center;width:100%;text-align:start;padding:12px 14px 12px 14px;border-inline-start:4px solid transparent}
+.row+.row{border-top:1px solid var(--line)}
+.row.un{border-inline-start-color:var(--new)}
+.row>span:first-child{flex:1;display:grid}
+.row .sub{font-size:18px;line-height:1.25}
+.un .sub{font-weight:600}
+.row .who,.row .pre{font-size:15px;color:var(--soft);line-height:1.35}
+.row .pic{width:56px;height:56px;border-radius:13px;flex:none}
+.row:hover,.row[aria-current=true]{background:var(--bg)}
+.row:focus-visible{outline-offset:-4px}
+
+.note{margin:8px 0 16px;padding:16px 18px;border:1.5px solid var(--line);border-radius:24px;background:var(--card);display:grid;gap:8px;justify-items:start;overflow-wrap:anywhere}
 .empty{padding:64px 20px;text-align:center;color:var(--soft);font-size:20px}
 #more{display:flex;margin:18px auto}
-.cards #more{scroll-snap-align:end}
-#new2{position:absolute;right:20px;bottom:24px;width:62px;height:62px;border-radius:50%;display:none;place-items:center}
 
-#read{height:100%;overflow-y:auto;overscroll-behavior:contain}
-#tools{position:sticky;top:0;z-index:2;background:var(--bg);padding:18px 28px 10px;display:flex;gap:8px;align-items:center}
+#read{height:100%;overflow-y:auto;overscroll-behavior:contain;border-inline-start:1.5px solid var(--line)}
+#tools{position:sticky;top:0;z-index:2;background:var(--bg);padding:22px 28px 10px;display:flex;gap:9px;align-items:center}
 #tools i{flex:1}
+#tools .solid{min-height:48px;border-radius:17px;padding:0 22px}
 #back{display:none}
-#mail{padding:14px 28px 70px;max-width:860px;margin:auto}
-#mail h2{font-size:34px;line-height:1.12;font-weight:700;letter-spacing:-.3px;overflow-wrap:anywhere;text-wrap:balance;margin:6px 0 20px}
-details.msg{border-top:1px solid var(--line);padding:14px 0 18px}
-details.msg summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;min-height:34px}
+#mail{padding:10px 28px 70px;max-width:860px;margin:auto}
+#mail h2{font-size:clamp(30px,4vw,38px);line-height:1.08;font-weight:600;overflow-wrap:anywhere;text-wrap:balance;margin:4px 0 20px}
+details.msg{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:12px 18px;margin-bottom:12px}
+details.msg[open]{padding-bottom:18px}
+details.msg summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;min-height:36px}
+details.msg summary b{font-size:18px;font-weight:600}
 details.msg summary::-webkit-details-marker{display:none}
 details.msg summary>span:last-child{margin-inline-start:auto;flex:none}
 .to{overflow-wrap:anywhere;margin-bottom:14px}
-.paper{background:#fff;color:#000;contain:paint;overflow:auto;border-radius:18px}
-.text{white-space:pre-wrap;overflow-wrap:anywhere;max-width:66ch;font-size:18px;line-height:1.6}
+.paper{background:#fff;color:#000;contain:paint;overflow:auto;border-radius:14px}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;max-width:66ch;font-size:18px;line-height:1.55}
 .files{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .files .pill{max-width:100%;display:block}
-#after{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:20px}
+#after{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}
 .star[aria-pressed=true] svg{fill:currentColor}
-#hold{height:100%;display:grid;place-content:center;text-align:center;color:var(--soft);font-size:20px}
-#hold b{font-size:110px;line-height:1;font-weight:700;color:var(--ink);-webkit-mask:radial-gradient(#000 1.7px,transparent 2.2px) 0 0/5px 5px;mask:radial-gradient(#000 1.7px,transparent 2.2px) 0 0/5px 5px}
+#hold{min-height:100%;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;color:var(--soft);font-size:20px;padding:24px}
+#hold .pic{width:min(340px,60vw);aspect-ratio:4/5;max-height:62dvh;border-radius:32px}
 
-dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:32px;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 24px 80px #0005}
-dialog::backdrop{background:#0006}
-#compose{padding:24px 26px 24px}
-#compose h2{font-size:26px;font-weight:700;margin-bottom:6px}
-#compose label{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;color:var(--soft);border-bottom:1.5px solid var(--line)}
+dialog{border:1.5px solid var(--line);padding:0;background:var(--card);color:var(--ink);border-radius:32px;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:#0008}
+#compose{padding:24px 26px}
+#compose h2{font-size:30px;line-height:1.1;font-weight:600;margin-bottom:6px}
+#compose label{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;color:var(--soft);border-bottom:1px solid var(--line)}
 #compose label:focus-within{border-color:var(--ink)}
 #compose label :focus-visible,#cBody:focus-visible{outline:0}
 #compose input,#compose select{width:100%;height:48px;color:var(--ink)}
 #compose select option{color:CanvasText;background:Canvas}
-#cBody{display:block;width:100%;height:min(300px,34dvh);padding:14px 0;resize:none;font-size:18px;line-height:1.6}
+#cBody{display:block;width:100%;height:min(300px,34dvh);padding:14px 0;resize:none;font-size:18px;line-height:1.55}
 .end{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .end .solid{padding:0 28px}
 #say{color:var(--warn);flex:1 1 200px;font-size:15px}
 #toast{position:fixed;inset-inline:16px;bottom:24px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:99px;padding:0 22px;display:flex;align-items:center;gap:16px;min-height:48px;z-index:9}
-#toast button{font-weight:700;text-decoration:underline}
+#toast button{font-weight:600;text-decoration:underline}
 
-@media(max-width:1120px){#app{grid-template-columns:minmax(310px,370px) minmax(0,1fr)}#side{display:none}#list{border-left:0}.tabs,.chips{display:flex}#name{display:inline}#folder{display:none}#title{font-size:24px}#new2{display:grid}}
-@media(max-width:760px){#app{grid-template-columns:minmax(0,1fr)}#list{border:0;width:100%;max-width:620px;margin:auto}#title{font-size:clamp(21px,6.2vw,30px)}.chips{scrollbar-width:none}#read{display:none}#app.open #list{display:none}#app.open #read{display:block}#back{display:grid}#tools{padding:16px 16px 8px}#mail{padding:10px 20px 60px}#mail h2{font-size:30px}#toast{bottom:100px}#compose{padding:20px}
+@media(min-width:761px){#list nav{flex-wrap:wrap;margin-inline:0;padding-inline:4px}}
+@media(max-width:980px){#app{grid-template-columns:minmax(330px,44%) minmax(0,1fr)}}
+@media(max-width:760px){#app{grid-template-columns:minmax(0,1fr)}#list{padding-inline:16px;width:100%;max-width:520px;margin:auto}#list nav{margin-inline:-16px;padding-inline:20px}#read{display:none;border:0}#app.open #list{display:none}#app.open #read{display:block}#back{display:grid}#tools{padding:16px 16px 8px}#mail{padding:10px 16px 60px}details.msg{padding-inline:14px}#compose{padding:20px}
 dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:32px 32px 0 0}}
 @media(prefers-reduced-motion:no-preference){.busy{animation:p 1.2s infinite alternate}@keyframes p{to{opacity:.4}}}
 </style>
 </head>
 <body>
 <div id="app">
-  <aside id="side">
-    <h1 class="brand">✱ minimal mail</h1>
-    <button class="pill solid" id="new">Write</button>
-    <nav id="folders" aria-label="Folders"></nav>
-    <h2>Accounts</h2>
-    <nav id="accts" aria-label="Accounts"></nav>
-  </aside>
   <section id="list" aria-label="Messages">
-    <div id="top"><h2 id="title"><span id="name" class="brand">✱ minimal mail</span><span id="folder">Inbox</span></h2>
-      <button class="round" id="bFind" aria-label="Search" title="Search" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
-      <button class="round" id="sync" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.6M20 5v6h-6"/></svg></button>
-      <button class="round" id="bView" aria-label="Card view" title="Card view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="13" rx="3"/><path d="M8 20.5h8"/></svg></button></div>
+    <header id="top"><h1><svg class="flower" viewBox="-12 -12 24 24" aria-hidden="true"><ellipse cy="-6.5" rx="2.7" ry="5.4" transform="rotate(0)"/><ellipse cy="-6.5" rx="2.7" ry="5.4" transform="rotate(72)"/><ellipse cy="-6.5" rx="2.7" ry="5.4" transform="rotate(144)"/><ellipse cy="-6.5" rx="2.7" ry="5.4" transform="rotate(216)"/><ellipse cy="-6.5" rx="2.7" ry="5.4" transform="rotate(288)"/></svg>minimal mail</h1>
+      <button class="round" id="bView"></button>
+      <button class="round solid" id="new" aria-label="Write an email" title="Write an email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></header>
     <form id="find" role="search" hidden><input id="q" type="search" placeholder="Search mail" aria-label="Search mail" autocomplete="off" enterkeyhint="search"></form>
-    <nav class="tabs" id="tabs" aria-label="Folders"></nav>
-    <nav class="chips" id="chips" aria-label="Accounts"></nav>
-    <p id="state" class="small soft" role="status">Opening your mail…</p>
+    <nav id="tabs" aria-label="Folders"></nav>
+    <nav id="chips" aria-label="Accounts"></nav>
+    <div id="line"><p id="state" role="status">Opening your mail…</p><button id="bFind" aria-pressed="false">Search</button><button id="sync">Refresh</button></div>
     <div id="rows"></div>
-    <button class="solid" id="new2" aria-label="Write an email" title="Write an email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   </section>
   <main id="read"></main>
 </div>
@@ -177,13 +185,16 @@ const store = {
 };
 
 const PAGE = 25;
-const FOLDERS = { inbox: 'Inbox', starred: 'Starred', sent: 'Sent', trash: 'Trash' };
+const FOLDERS = { inbox: 'Inbox', archive: 'Archive', starred: 'Starred', sent: 'Sent', trash: 'Trash' };
 const ICON = {
   back: '<path d="M15 5l-7 7 7 7"/>', check: '<path d="M5 12.5l4.5 4.5L19 7"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/>',
+  inbox: '<path d="M4 13l2.5-8h11L20 13v6H4zM4 13h5l1.5 2.5h3L15 13h5"/>',
+  cards: '<rect x="5" y="3.5" width="14" height="13" rx="3"/><path d="M8 20.5h8"/>', grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>', list: '<path d="M5 6.5h14M5 12h14M5 17.5h14"/>',
   star: '<path d="M12 4l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6-5-2.9-5 2.9 1.2-5.6L4 9.8l5.6-.6z"/>',
 };
-// Halftone art for the cards. Each sender always gets the same one.
-const ART = ['linear-gradient(180deg,#d6d6d2,#6b6b68 55%,#1d1d1c)', 'radial-gradient(circle at 35% 40%,#f2f2ee,#8a8a86 45%,#1c1c1c)', 'repeating-linear-gradient(100deg,#c9c9c5 0 18px,#444 18px 26px,#e5e5e1 26px 40px)', 'linear-gradient(90deg,#9a9a96,#2b2b2a 50%,#dcdcd8)', 'radial-gradient(circle at 70% 75%,#fafaf6 0 18%,#77776f 19% 45%,#222 46%)'];
+// Each sender always gets the same picture.
+const ART = ['mailbox', 'plane', 'letters', 'moon', 'desk', 'bottle', 'notebook'];
+const VIEWS = ['cards', 'grid', 'list'];
 // The address of each account comes from its own mail, never from a guess in here.
 const accounts = [
   { server: 'Gmail', kind: 'gmail' },
@@ -200,7 +211,7 @@ const name = a => a.email || (a.kind === 'gmail' ? 'Gmail account ' + (Number(a.
 // The part before the @ tells the Gmail accounts apart in a small space.
 const short = a => a.kind === 'gmail' && a.email ? a.email.split('@')[0] : a.kind === 'gmail' ? name(a) : 'Outlook';
 
-let mcp = null, saver = null, cards = !!store.get('cards');
+let mcp = null, saver = null, look = VIEWS.includes(store.get('look')) ? store.get('look') : 'cards', listTop = 0, changed = 0;
 let view = { folder: FOLDERS[store.get('folder')] ? store.get('folder') : 'inbox', acct: store.get('acct') === 'icloud' || accounts.some(a => a.id === store.get('acct')) ? store.get('acct') : 'all', q: '' };
 let run = 0, opened = null, autoRead = true, toastTimer = 0;
 const gone = new Set();
@@ -210,6 +221,7 @@ const plain = s => new DOMParser().parseFromString(String(s ?? ''), 'text/html')
 const tidy = s => String(s ?? '').replace(/[\u034f\u00ad\u200b-\u200f\u2007\u2060\ufeff]/g, '').replace(/\s+/g, ' ').trim();
 const when = v => { const t = new Date(v).getTime(); return Number.isNaN(t) ? 0 : t; };
 const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+const cloud = list => (list ?? []).some(x => /@(icloud|me|mac)\.com$/i.test(x));
 const https = u => /^https:\/\//i.test(String(u ?? '')) ? u : null;
 function stamp(t, long) {
   if (!t) return '';
@@ -233,14 +245,14 @@ function gmailItem(a, t) {
   return {
     key: a.id + ':' + t.id, a, id: t.id, subject: tidy(m.subject), from: gName(m, m.sender), to: (m.toRecipients ?? []).map(x => gName(m, x)).join(', '),
     date: when(m.date), unread: labels.includes('UNREAD'), star: labels.includes('STARRED'), inbox: labels.includes('INBOX'),
-    snippet: tidy(plain(m.snippet)), count: t.messageCount ?? 1, url: https(t.viewUrl),
+    cloud: cloud(m.toRecipients), snippet: tidy(plain(m.snippet)), count: t.messageCount ?? 1, url: https(t.viewUrl),
   };
 }
 function outlookItem(a, m) {
   return {
     key: a.id + ':' + m.id, a, id: m.id, uri: m.uri, subject: tidy(m.subject), from: m.senderName || m.sender || '', to: (m.recipients ?? []).join(', '),
     date: when(m.receivedDateTime), unread: m.isRead === false, star: false, inbox: view.folder === 'inbox' && !view.q,
-    snippet: tidy(m.summary), count: 1, url: https(m.webLink),
+    cloud: cloud(m.recipients), snippet: tidy(m.summary), count: 1, url: https(m.webLink),
   };
 }
 
@@ -274,14 +286,14 @@ function explain(a, e) {
 }
 
 function gmailQuery() {
-  const base = view.q || { inbox: 'in:inbox', starred: 'is:starred', sent: 'in:sent', trash: 'in:trash' }[view.folder];
+  const base = view.q || { inbox: 'in:inbox', archive: 'in:archive', starred: 'is:starred', sent: 'in:sent', trash: 'in:trash' }[view.folder];
   return view.acct === 'icloud' ? `${view.q ? `(${base})` : base} ${ICLOUD}` : base;
 }
 function outlookQuery() {
   if (view.acct === 'icloud' && view.q) return { query: view.q, recipient: 'icloud.com' };
-  if (view.acct === 'icloud' && view.folder !== 'starred') return { recipient: 'icloud.com', folderName: view.folder === 'trash' ? 'Deleted Items' : 'Inbox' };
+  if (view.acct === 'icloud' && view.folder !== 'starred') return { recipient: 'icloud.com', folderName: { archive: 'Archive', trash: 'Deleted Items' }[view.folder] ?? 'Inbox' };
   if (view.q) return { query: view.q };
-  return { inbox: { order: 'newest' }, starred: { flagStatus: 'flagged' }, sent: { folderName: 'Sent Items' }, trash: { folderName: 'Deleted Items' } }[view.folder];
+  return { inbox: { order: 'newest' }, archive: { folderName: 'Archive' }, starred: { flagStatus: 'flagged' }, sent: { folderName: 'Sent Items' }, trash: { folderName: 'Deleted Items' } }[view.folder];
 }
 async function fetchPage(a, next, fresh) {
   if (a.kind === 'gmail') {
@@ -304,7 +316,7 @@ async function fetchPage(a, next, fresh) {
     }
   }
   // Outlook can't look for flagged mail by recipient, so that is picked out here.
-  if (view.acct === 'icloud') out = out.filter(i => /@(icloud|me|mac)\.com/i.test(i.to));
+  if (view.acct === 'icloud') out = out.filter(i => i.cloud);
   return { items: out, next: more };
 }
 const noSent = () => view.acct === 'icloud' && view.folder === 'sent' && !view.q;
@@ -352,8 +364,9 @@ function go(change) {
   store.set('folder', view.folder); store.set('acct', view.acct);
   run++; gone.clear();
   for (const a of accounts) Object.assign(a, { items: [], next: null, error: null, busy: false, deep: false });
-  $('rows').scrollTop = 0;
-  closeMail(); drawNav(); draw(); loadAll();
+  closeMail(); listTop = $('list').scrollTop = 0; drawNav(); draw();
+  // Right after a change, ask again instead of showing a remembered answer.
+  loadAll(Date.now() - changed < 90000);
 }
 
 /** With several accounts, show only as far back as every account has loaded, so the order is right. */
@@ -376,32 +389,50 @@ async function loadMore() {
 /* Drawing */
 function drawNav() {
   const btn = (cls, on, label, click) => h('button', { class: cls, 'aria-pressed': String(on), on: { click } }, label);
-  const folders = cls => Object.entries(FOLDERS).map(([k, v]) => btn(cls, view.folder === k && !view.q, v, () => { $('q').value = ''; go({ folder: k, q: '' }); }));
-  const accts = (cls, label) => [btn(cls, view.acct === 'all', 'All', () => go({ acct: 'all' })), btn(cls, view.acct === 'icloud', 'iCloud', () => go({ acct: 'icloud' })),
-    ...[...accounts].sort((a, b) => (a.kind === 'gmail') - (b.kind === 'gmail')).map(a => btn(cls, view.acct === a.id, label(a), () => go({ acct: a.id })))];
-  $('folders').replaceChildren(...folders('cut')); $('tabs').replaceChildren(...folders(''));
-  $('accts').replaceChildren(...accts('cut', name)); $('chips').replaceChildren(...accts('chip', short));
+  $('tabs').replaceChildren(...Object.entries(FOLDERS).map(([k, v]) => btn('pill', view.folder === k && !view.q, v, () => { $('q').value = ''; go({ folder: k, q: '' }); })));
+  $('chips').replaceChildren(btn('', view.acct === 'all', 'All', () => go({ acct: 'all' })), btn('', view.acct === 'icloud', 'iCloud', () => go({ acct: 'icloud' })),
+    ...[...accounts].sort((a, b) => (a.kind === 'gmail') - (b.kind === 'gmail')).map(a => btn('', view.acct === a.id, short(a), () => go({ acct: a.id }))));
 }
-function drawRow(i) {
+const mixed = () => view.acct === 'all' || view.acct === 'icloud';
+function drawItem(i) {
   const sent = view.folder === 'sent' && !view.q, who = sent ? 'To ' + (i.to || 'no one') : i.from || 'Unknown sender';
-  const props = { class: (cards ? 'card' : 'row') + (i.unread ? ' un' : ''), 'aria-current': String(opened?.item.key === i.key), on: { click: () => openMail(i) } };
-  const sub = h('span', { class: 'sub' + (cards ? '' : ' cut'), dir: 'auto' }, i.subject || '(no subject)'), extra = (i.star ? ' ★' : '') + (i.count > 1 ? ` (${i.count})` : '');
-  if (!cards) return h('button', props, h('span', { class: 'who cut' }, who + extra + (view.acct === 'all' || view.acct === 'icloud' ? ' · ' + short(i.a) : '')), h('time', {}, stamp(i.date)), sub, h('span', { class: 'pre cut', dir: 'auto' }, i.snippet));
-  const art = ART[[...who].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 9973, 7) % ART.length];
-  const first = [...who.replace(/^To /, '').replace(/^[^\p{L}\p{N}]+/u, '')][0]?.toUpperCase() ?? '✱';
-  return h('button', props, h('span', { class: 'hero', art }, h('span', { class: 'tag cut' }, short(i.a))),
-    h('span', { class: 'by cut' }, h('b', { 'aria-hidden': 'true' }, first), who + extra + ' · ' + stamp(i.date), i.unread ? h('span', { class: 'new' }, ' · New') : ''),
-    sub, h('span', { class: 'pre', dir: 'auto' }, i.snippet));
+  const pic = (...kids) => h('span', { class: 'pic ' + ART[[...who].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 9973, 7) % ART.length] }, ...kids);
+  const props = cls => ({ class: cls + (i.unread ? ' un' : ''), 'aria-current': String(opened?.item.key === i.key), on: { click: () => openMail(i) } });
+  const subject = i.subject || '(no subject)', from = who + (i.star ? ' ★' : '') + (i.count > 1 ? ` (${i.count})` : '');
+  const where = mixed() ? ' · ' + short(i.a) : '', fresh = i.unread ? h('span', { class: 'new' }, 'New · ') : null;
+  if (look === 'list') return h('button', props('row'), h('span', {}, h('span', { class: 'sub cut', dir: 'auto' }, subject), h('span', { class: 'who cut' }, from + ' · ' + stamp(i.date) + where), h('span', { class: 'pre cut', dir: 'auto' }, i.snippet)), pic());
+  if (look === 'grid') return h('button', props('tile'), pic(), h('span', { class: 'sub', dir: 'auto' }, subject), h('span', { class: 'who cut' }, fresh, from), h('span', { class: 'who cut', style: 'margin:0' }, stamp(i.date) + where));
+  const tag = i.cloud ? 'iCloud' : app(i.a);
+  return h('button', props('card'), pic(h('span', { class: 'tag' }, tag)), h('span', { class: 'who cut' }, from), h('span', { class: 'sub', dir: 'auto' }, subject),
+    h('span', { class: 'ft' }, h('span', { class: 'cut' }, fresh, stamp(i.date) + where), h('i', {}, 'Open')));
+}
+/** The list view files mail under the day or month it came. */
+function drawList(list) {
+  if (look !== 'list') return list.map(drawItem);
+  const day = n => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return d.getTime(); };
+  const today = day(0), yesterday = day(1), week = day(6), year = new Date().getFullYear();
+  const label = t => !t ? 'No date' : t >= today ? 'Today' : t >= yesterday ? 'Yesterday' : t >= week ? 'Earlier this week' : new Date(t).toLocaleDateString([], new Date(t).getFullYear() === year ? { month: 'long' } : { month: 'long', year: 'numeric' });
+  const out = [];
+  let was = null;
+  for (const i of list) {
+    const l = label(i.date);
+    if (l !== was) out.push(h('h3', {}, l), h('div', { class: 'box' }));
+    was = l; out.at(-1).append(drawItem(i));
+  }
+  return out;
+}
+function drawLook() {
+  const next = VIEWS[(VIEWS.indexOf(look) + 1) % VIEWS.length], say = `Show as ${next}`;
+  $('bView').replaceChildren(icon(next)); $('bView').setAttribute('aria-label', say); $('bView').title = say;
 }
 function draw() {
   const on = active(), list = visible(), busy = on.some(a => a.busy), bad = on.filter(a => a.error);
-  $('folder').textContent = view.q ? 'Search' : FOLDERS[view.folder];
   $('sync').disabled = busy;
-  $('bView').setAttribute('aria-pressed', String(cards)); $('rows').className = cards ? 'cards' : '';
+  $('rows').className = look;
   const unread = list.filter(i => i.unread).length;
   $('state').classList.toggle('busy', busy);
-  $('state').textContent = busy ? 'Getting your mail…' : !mcp ? '' : (unread ? `${unread} unread of ${list.length} shown` : `${list.length} shown`);
-  const top = $('rows').scrollTop;
+  $('state').textContent = busy ? 'Getting your mail…' : !mcp ? '' : view.q ? `${list.length} found for “${view.q}”` : (unread ? `${unread} unread of ${list.length} shown` : `${list.length} shown`);
+  const top = $('list').offsetParent ? $('list').scrollTop : listTop;
   $('rows').replaceChildren(
     ...bad.map(a => h('div', { class: 'note' }, h('b', {}, name(a)), h('span', { class: 'small' }, explain(a, a.error)),
       a.error.code === 'needs_reauth' || a.error.code === 'server_not_connected' ? h('a', { class: 'small', href: 'https://claude.ai/customize/connectors', target: '_blank', rel: 'noopener' }, 'Open connector settings') : null,
@@ -411,10 +442,10 @@ function draw() {
       h('b', {}, list.length ? `Newest iCloud mail here: ${stamp(list[0].date)}` : 'No iCloud mail here yet'),
       h('span', { class: 'small' }, 'New mail shows up when iCloud forwards it. On iCloud.com, open Mail, then Settings, Mail Forwarding, and enter your Outlook address or one of your Gmail addresses.'),
       h('div', { class: 'end', style: 'margin:0' }, h('a', { class: 'pill', href: 'https://www.icloud.com/mail', target: '_blank', rel: 'noopener' }, 'Open iCloud Mail'), h('button', { on: { click: () => { store.set('hideTip', Date.now() + 7 * 864e5); draw(); } } }, 'Hide')))] : []),
-    ...list.map(drawRow),
-    ...(!list.length && !busy && mcp && bad.length < on.length ? [h('p', { class: 'empty' }, view.q ? 'Nothing matches that search.' : 'Nothing here. Enjoy the quiet.')] : []),
+    ...drawList(list),
+    ...(!list.length && !busy && mcp && bad.length < on.length ? [h('p', { class: 'empty' }, view.q ? 'Nothing matches that search.' : view.folder === 'archive' ? 'Nothing archived here yet.' : 'Nothing here. Enjoy the quiet.')] : []),
     ...(on.some(a => a.next && !a.error) ? [h('button', { id: 'more', class: 'pill', disabled: busy, on: { click: loadMore } }, 'Show older mail')] : []));
-  $('rows').scrollTop = top;
+  $('list').scrollTop = top;
 }
 function toast(text, undo) {
   clearTimeout(toastTimer);
@@ -428,8 +459,9 @@ const HOLD = 'Choose a message to read it here.';
 const round = (k, label, click, props) => h('button', { class: 'round', 'aria-label': label, title: label, ...props, on: { click } }, icon(k));
 const backBtn = () => round('back', 'Back', () => { closeMail(); draw(); }, { id: 'back' });
 function closeMail() {
-  opened = null; $('app').classList.remove('open');
-  $('read').replaceChildren(h('div', { id: 'hold' }, h('b', { 'aria-hidden': 'true' }, '✱'), h('p', {}, HOLD)));
+  opened = null;
+  if ($('app').classList.contains('open')) { $('app').classList.remove('open'); $('list').scrollTop = listTop; }
+  $('read').replaceChildren(h('div', { id: 'hold' }, h('span', { class: 'pic mailbox' }), h('p', {}, HOLD)));
 }
 async function fetchMail(i) {
   if (i.a.kind === 'outlook') {
@@ -493,11 +525,11 @@ async function saveFile(a, m, f, btn) {
 }
 function drawMail() {
   const { item: i, mail } = opened, a = i.a, g = a.kind === 'gmail', b = (t, click) => h('button', { class: 'pill', on: { click } }, t);
-  const last = mail.at(-1), own = same(last.from.addr, a.email), trash = view.folder === 'trash' && !view.q;
+  const last = mail.at(-1), own = same(last.from.addr, a.email), trash = view.folder === 'trash' && !view.q, filed = view.folder === 'archive' && !view.q;
   const more = new Set([...last.to, ...last.cc].map(x => x.addr.toLowerCase()).filter(x => x && !same(x, a.email) && !same(x, last.from.addr))).size;
   $('read').replaceChildren(
     h('div', { id: 'tools' }, backBtn(), h('i'),
-      g && i.inbox ? round('check', 'Archive', () => remove('archive')) : null, trash ? null : round('bin', 'Delete', () => remove('trash')),
+      g && i.inbox ? round('check', 'Archive', () => remove('archive')) : g && filed ? round('inbox', 'Move to inbox', () => remove('inbox')) : null, trash ? null : round('bin', 'Delete', () => remove('trash')),
       g ? round('star', i.star ? 'Remove star' : 'Star', star, { class: 'round star', 'aria-pressed': String(i.star) }) : null,
       g || !own ? h('button', { class: 'pill solid', on: { click: () => reply(false) } }, 'Reply') : null),
     h('article', { id: 'mail' }, h('p', { class: 'small soft cut' }, name(a)), h('h2', { dir: 'auto' }, tidy(last.subject) || i.subject || '(no subject)'),
@@ -515,6 +547,7 @@ function drawMail() {
 }
 async function openMail(i) {
   const mine = opened = { item: i, mail: null };
+  if ($('list').offsetParent) listTop = $('list').scrollTop;
   $('app').classList.add('open'); draw();
   $('read').replaceChildren(h('div', { id: 'tools' }, backBtn()), h('p', { class: 'empty busy' }, 'Opening…'));
   $('read').scrollTop = 0;
@@ -531,14 +564,14 @@ async function openMail(i) {
   if (i.unread && autoRead) {
     try {
       await (i.a.kind === 'gmail' ? act(i.a, 'unlabel_thread', { threadId: i.id, labelIds: ['UNREAD'] }) : act(i.a, 'outlook_modify_labels', { messageId: i.id, readState: 'read' }));
-      i.unread = false; draw();
+      i.unread = false; changed = Date.now(); draw();
     } catch (e) { if (['approval_required', 'not_in_manifest', 'blocked_by_policy', 'consent_required'].includes(e?.code)) autoRead = false; }
   }
 }
 
 /* Changing mail */
 async function change(i, work, done, undo) {
-  try { await work(); done?.(); } catch (e) { undo?.(); toast(explain(i.a, e)); }
+  try { await work(); changed = Date.now(); done?.(); } catch (e) { undo?.(); toast(explain(i.a, e)); }
   draw();
 }
 function remove(how) {
@@ -547,12 +580,14 @@ function remove(how) {
   const show = () => { gone.delete(i.key); if (mine === run && !a.items.some(x => x.key === i.key)) a.items.push(i); draw(); };
   hide(); closeMail(); draw();
   const work = how === 'archive' ? () => act(a, 'unlabel_thread', { threadId: i.id, labelIds: ['INBOX'] })
+    : how === 'inbox' ? () => act(a, 'label_thread', { threadId: i.id, labelIds: ['INBOX'] })
     : g ? () => act(a, 'trash_thread', { threadId: i.id }) : () => act(a, 'outlook_batch_delete_messages', { messageIds: [i.id] });
   const back = !g ? null : () => change(i, async () => {
     if (how === 'trash') await act(a, 'untrash_thread', { threadId: i.id });
+    if (how === 'inbox') await act(a, 'unlabel_thread', { threadId: i.id, labelIds: ['INBOX'] });
     if (wasIn) await act(a, 'label_thread', { threadId: i.id, labelIds: ['INBOX'] });
   }, () => { show(); toast('Put back.'); });
-  change(i, work, () => toast(how === 'archive' ? 'Archived.' : g ? 'Moved to Trash.' : 'Moved to Deleted Items in Outlook.', back), show);
+  change(i, work, () => toast(how === 'archive' ? 'Archived.' : how === 'inbox' ? 'Moved to your inbox.' : g ? 'Moved to Trash.' : 'Moved to Deleted Items in Outlook.', back), show);
 }
 function star() {
   const i = opened.item, now = !i.star, last = opened.mail.at(-1), here = opened;
@@ -654,11 +689,11 @@ async function send() {
 }
 
 /* Controls */
-$('new').onclick = $('new2').onclick = compose;
+$('new').onclick = compose;
 $('sync').onclick = () => loadAll(true);
 const search = on => { $('find').hidden = !on; $('bFind').setAttribute('aria-pressed', String(on)); if (on) $('q').focus(); else if (view.q) { $('q').value = ''; go({ q: '' }); } };
 $('bFind').onclick = () => search($('find').hidden);
-$('bView').onclick = () => { cards = !cards; store.set('cards', cards || null); draw(); $('rows').scrollTop = 0; };
+$('bView').onclick = () => { look = VIEWS[(VIEWS.indexOf(look) + 1) % VIEWS.length]; store.set('look', look); drawLook(); draw(); $('list').scrollTop = 0; };
 $('find').onsubmit = e => { e.preventDefault(); go({ q: $('q').value.trim() }); };
 $('q').addEventListener('search', () => { if (!$('q').value && view.q) go({ q: '' }); });
 $('compose').onsubmit = e => { e.preventDefault(); send(); };
@@ -675,7 +710,7 @@ setInterval(() => { if (mcp && !document.hidden && !sending && !active().some(a 
 
 const hot = window.claude?.hot;
 async function boot(data) {
-  closeMail(); drawNav(); draw();
+  closeMail(); drawNav(); drawLook(); draw();
   if (data?.open && data.draft) showDraft(data.draft);
   $('state').textContent = 'Opening your mail…';
   mcp = await window.claude?.use?.('mcp').catch(() => null) ?? null;
