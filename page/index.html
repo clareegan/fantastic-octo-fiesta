@@ -27,8 +27,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .pill{border:1.5px solid var(--line);border-radius:99px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding-top:.12em;text-decoration:none}
 .round:hover,.pill:hover{border-color:var(--ink)}
 .solid,.round[aria-pressed=true],.pill[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.pic{display:block;background:var(--line) 50%/cover}
-.mailbox{background-image:url(art/mailbox.png);background-position:50% 38%}.notebook{background-image:url(art/notebook.png);background-position:50% 62%}.plane{background-image:url(art/plane.png);background-position:50% 24%}.bottle{background-image:url(art/bottle.png);background-position:50% 72%}.letters{background-image:url(art/letters.png);background-position:50% 52%}.moon{background-image:url(art/moon.png);background-position:50% 36%}.desk{background-image:url(art/desk.png);background-position:50% 30%}
+.pic{display:block;flex:none;width:44px;height:44px;border-radius:12px;background:var(--line) url(art/icons.png) calc(var(--n)*100%/14) 0/1500% 100%}
+.mailbox{background:url(art/mailbox.png) center/cover}
 
 #app{height:100%;display:grid;grid-template-columns:minmax(400px,500px) minmax(0,1fr)}
 #list{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 24px;scroll-padding-top:90px;display:flex;flex-direction:column}
@@ -51,23 +51,21 @@ h1 svg{width:24px;height:24px;flex:none}
 #state{flex:1}
 #line button{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 
-.card{display:flex;flex-direction:column;align-items:center;width:100%;text-align:center;background:var(--card);border:1.5px solid var(--line);border-radius:28px;padding:10px 10px 14px;margin-bottom:12px}
-.card:hover,.card[aria-current=true]{border-color:var(--ink)}
+.card{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:14px 16px 14px 14px;margin-bottom:10px}
+.card:hover,.card[aria-current=true],.tile:hover,.tile[aria-current=true]{border-color:var(--ink)}
 .card:active,.tile:active{opacity:.7}
-.card .pic{position:relative;width:100%;height:112px;border-radius:18px}
-.tag{position:absolute;top:8px;right:8px;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:3px 11px;font:500 12px "Roboto Mono",ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase}
-.card .who{margin-top:10px;font-size:15px;color:var(--soft);max-width:100%;padding:0 8px}
-.card .sub{font-size:22px;line-height:1.18;font-weight:600;margin:2px 0 4px;max-width:100%;padding:0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.ft{max-width:100%;color:var(--soft);font-size:15px;padding:0 8px}
+.card>span:last-child{flex:1;min-width:0;display:grid}
+.card .who,.ft{font-size:15px;color:var(--soft);line-height:1.35}
+.card .sub{font-size:19px;line-height:1.22;margin:1px 0 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .new{color:var(--new);font-weight:600}
 
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px;align-content:start}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
 .grid>:not(.tile){grid-column:1/-1}
-.tile{text-align:start;align-self:start}
-.tile .pic{width:100%;height:96px;border-radius:18px;margin-bottom:8px}
-.tile .sub{font-size:18px;line-height:1.2;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tile{text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.tile>span{max-width:100%}
+.tile .pic{width:40px;height:40px;margin-bottom:9px}
+.tile .sub{font-size:17px;line-height:1.22;margin-bottom:auto;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .tile .who{display:block;font-size:15px;color:var(--soft);margin-top:2px}
-.tile[aria-current=true] .pic{outline:2px solid var(--ink);outline-offset:3px}
 
 #rows h3{font-size:15px;font-weight:400;color:var(--soft);margin:22px 4px 8px}
 #rows h3:first-child{margin-top:4px}
@@ -79,7 +77,7 @@ h1 svg{width:24px;height:24px;flex:none}
 .row .sub{font-size:18px;line-height:1.25}
 .un .sub{font-weight:600}
 .row .who,.row .pre{font-size:15px;color:var(--soft);line-height:1.35}
-.row .pic{width:44px;height:44px;border-radius:11px;flex:none}
+.row .pic{width:36px;height:36px;border-radius:10px}
 .row:hover,.row[aria-current=true]{background:var(--bg)}
 .row:focus-visible{outline-offset:-4px}
 
@@ -108,7 +106,7 @@ details.msg summary>span:last-child{margin-inline-start:auto;flex:none}
 #after{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}
 .star[aria-pressed=true] svg{fill:currentColor}
 #hold{min-height:100%;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;color:var(--soft);font-size:20px;padding:24px}
-#hold .pic{width:150px;aspect-ratio:4/5;border-radius:24px}
+#hold .pic{width:96px;height:120px;border-radius:20px}
 
 dialog{border:1.5px solid var(--line);padding:0;background:var(--card);color:var(--ink);border-radius:32px;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
 dialog::backdrop{background:#0008}
@@ -192,7 +190,41 @@ const ICON = {
   star: '<path d="M12 4l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6-5-2.9-5 2.9 1.2-5.6L4 9.8l5.6-.6z"/>',
 };
 // Each sender always gets the same picture.
-const ART = ['mailbox', 'plane', 'letters', 'moon', 'desk', 'bottle', 'notebook'];
+/* The little pictures in art/icons.png, in order, and what each one is for. The subject is looked at first, then the sender. */
+const ART = ['letter', 'flower', 'key', 'money', 'bag', 'tag', 'box', 'news', 'school', 'chat', 'date', 'plane', 'cup', 'heart', 'work'];
+const ABOUT = [
+  ['key', /\b(pass(word|code|key)s?|(verification|authentication|security|login|log-in|sign-in|one-time|access|confirmation) (code|pin|link|alert|settings)s?|verify (your|this|it's)|confirm your (e-?mail|account|address)|(sign|log)(ing)?[- ]?in to|new (login|log-in|sign-in|device)|2fa|otp|(license|api) key|forgot|suspicious)\b/i],
+  ['tag', /\d ?% ?off|\b(sale|coupon|promo( code)?|discounts?|clearance|bogo|free (shipping|gift)|(flash|daily|hot|best|holiday) deals?|deals? (of|on|for|ends?)|save (up to )?\$?\d+|last chance|price drop|black friday|cyber monday)\b/i],
+  ['money', /\b(refund(s|ed)?|receipts?|invoices?|payments?|payouts?|paid|billing|autopay|bank(ing)?|loans?|credit (score|card|report|freeze|builder|limit)|(debit|gift) card|savings|invest(ment|ing)?|deposits?|statement|(balance|amount) (due|is)|tax(es)?|transactions?|declined|subscription (renew|will|has)\w*|financial)\b/i],
+  ['box', /\b(shipp(ed|ing)|deliver(y|ed|ing)|out for delivery|packages?|parcels?|tracking (number|info)|on its way|has arrived|returns? label)\b/i],
+  ['plane', /\b(flights?|boarding|itinerary|check-in|hotels?|airbnb|trips?|travel|vacations?|airlines?|booking|train tickets?|passport)\b/i],
+  ['date', /\b(invitation|invited you to|rsvp|appointments?|calendar|meetings?|webinar|zoom|event|reservation|reschedul\w+|tomorrow at|save the date)\b/i],
+  ['school', /\b(scholarships?|college|universit(y|ies)|classes|courses?|homework|tuition|fafsa|grades?|campus|students?|semester|professors?|librar(y|ies))\b/i],
+  ['work', /\b(jobs?|interviews?|hiring|resum[eé]s?|your application|recruit\w*|career|payroll|shift)\b/i],
+  ['heart', /\b(prescriptions?|pharmacy|doctors?|dr\.|patients?|health|medical|lab results|clinic|therap(y|ist)|dentist|refill|vaccines?|wellness)\b/i],
+  ['cup', /\b(recipes?|coffee|restaurants?|dinner|lunch|brunch|takeout|groceries|menu)\b/i],
+  ['chat', /\b(support|tickets?|\[#\w+\]|comment(ed|s)?|replied|mentioned you|messaged? you|new messages?|friend request|follow(ed|ing) you)\b/i],
+  ['bag', /\b(your (\w+ )?(order|cart|purchase)|order (confirm\w*|#)|thanks for (your order|shopping)|new arrivals?|back in stock|wish ?list)\b/i],
+  ['news', /\b(newsletter|digest|daily|weekly|the brief|news|edition|posted new|issue #?\d+)\b/i],
+];
+const FROM = [
+  ['money', /bank|paypal|venmo|cash\.app|stripe\.com|klarna|affirm|afterpay|plaid|visa|mastercard|amex|discover\.com|chase|capitalone|wellsfargo|sallie ?mae|transunion|equifax|experian|credit ?karma|moneylion|self\.inc|billing|invoice|receipts?\b/i],
+  ['box', /ups\.com|usps|fedex|dhl|shipment|tracking/i],
+  ['plane', /airlines?|delta\.com|united\.com|airbnb|expedia|booking\.com|hotel|marriott|hilton|amtrak/i],
+  ['cup', /doordash|ubereats|grubhub|starbucks|instacart|opentable|dunkin|chipotle/i],
+  ['heart', /pharmacy|health|cvs|walgreens|clinic|medical|altrx/i],
+  ['news', /substack|medium\.com|beehiiv|newsletter|digest|nytimes|news/i],
+  ['school', /\.edu\b|canvas|coursera|college|universit|library/i],
+  ['work', /linkedin|indeed|glassdoor|ziprecruiter|careers?@|jobs?@/i],
+  ['key', /auth@|security@|id ?protection|verify@/i],
+  ['bag', /amazon|etsy|ebay|walmart|target|shein|temu|qvc|sephora|ulta|nordstrom|shopify|shop\b|store\b|orders?@/i],
+  ['chat', /support@|help@|instagram|facebook|discord|reddit|slack|tiktok|whatsapp/i],
+];
+function artFor(i, sent) {
+  const from = sent ? '' : `${i.from} ${i.by ?? ''}`, hit = (rules, text) => rules.find(([, r]) => r.test(text))?.[0];
+  // Mail straight from a person's own address gets the flower, unless its subject says more.
+  return hit(ABOUT, i.subject) ?? hit(FROM, from) ?? (i.bulk ? 'news' : /@(gmail|googlemail|icloud|me|mac|outlook|hotmail|live|yahoo|aol|proton|protonmail)\.\w+/i.test(from) && !/no-?reply/i.test(from) ? 'flower' : 'letter');
+}
 const VIEWS = ['cards', 'grid', 'list'];
 // The address of each account comes from its own mail, never from a guess in here.
 const accounts = [
@@ -241,14 +273,14 @@ function gmailItem(a, t) {
   try { learn(a, new URL(m.viewUrl).searchParams.get('authuser')); } catch {}
   const labels = m.labelIds ?? [];
   return {
-    key: a.id + ':' + t.id, a, id: t.id, subject: tidy(m.subject), from: gName(m, m.sender), to: (m.toRecipients ?? []).map(x => gName(m, x)).join(', '),
+    key: a.id + ':' + t.id, a, id: t.id, subject: tidy(m.subject), from: gName(m, m.sender), by: String(m.sender ?? ''), bulk: labels.some(l => /^CATEGORY_(PROMOTIONS|FORUMS)$/.test(l)), to: (m.toRecipients ?? []).map(x => gName(m, x)).join(', '),
     date: when(m.date), unread: labels.includes('UNREAD'), star: labels.includes('STARRED'), inbox: labels.includes('INBOX'),
     cloud: cloud(m.toRecipients), snippet: tidy(plain(m.snippet)), count: t.messageCount ?? 1, url: https(t.viewUrl),
   };
 }
 function outlookItem(a, m) {
   return {
-    key: a.id + ':' + m.id, a, id: m.id, uri: m.uri, subject: tidy(m.subject), from: m.senderName || m.sender || '', to: (m.recipients ?? []).join(', '),
+    key: a.id + ':' + m.id, a, id: m.id, uri: m.uri, subject: tidy(m.subject), from: m.senderName || m.sender || '', by: String(m.sender ?? ''), to: (m.recipients ?? []).join(', '),
     date: when(m.receivedDateTime), unread: m.isRead === false, star: false, inbox: view.folder === 'inbox' && !view.q,
     cloud: cloud(m.recipients), snippet: tidy(m.summary), count: 1, url: https(m.webLink),
   };
@@ -256,7 +288,7 @@ function outlookItem(a, m) {
 function icloudItem(a, m) {
   const from = person(m.from?.[0]);
   return {
-    key: a.id + ':' + m.id, a, id: m.id, subject: tidy(m.subject), from: from.name, to: (m.to ?? []).map(x => person(x).name).join(', '),
+    key: a.id + ':' + m.id, a, id: m.id, subject: tidy(m.subject), from: from.name, by: from.addr, bulk: !!m.list, to: (m.to ?? []).map(x => person(x).name).join(', '),
     date: when(m.date), unread: !!m.unread, star: !!m.flagged, inbox: m.mailbox === 'INBOX', cloud: true,
     snippet: tidy(plain(String(m.preview ?? '').replace(/&#?\w*$/, ''))), count: 1, url: 'https://www.icloud.com/mail',
   };
@@ -419,15 +451,13 @@ function drawNav() {
 const mixed = () => view.acct === 'all';
 function drawItem(i) {
   const sent = view.folder === 'sent' && !view.q, who = sent ? 'To ' + (i.to || 'no one') : i.from || 'Unknown sender';
-  const pic = (...kids) => h('span', { class: 'pic ' + ART[[...who].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 9973, 7) % ART.length] }, ...kids);
+  const pic = h('span', { class: 'pic', style: '--n:' + ART.indexOf(artFor(i, sent)) });
   const props = cls => ({ class: cls + (i.unread ? ' un' : ''), 'aria-current': String(opened?.item.key === i.key), on: { click: () => openMail(i) } });
   const subject = i.subject || '(no subject)', from = who + (i.star ? ' ★' : '') + (i.count > 1 ? ` (${i.count})` : '');
   const where = mixed() ? ' · ' + short(i.a) : '', fresh = i.unread ? h('span', { class: 'new' }, 'New · ') : null;
-  if (look === 'list') return h('button', props('row'), h('span', {}, h('span', { class: 'sub cut', dir: 'auto' }, subject), h('span', { class: 'who cut' }, from + ' · ' + stamp(i.date) + where), h('span', { class: 'pre cut', dir: 'auto' }, i.snippet)), pic());
-  if (look === 'grid') return h('button', props('tile'), pic(), h('span', { class: 'sub', dir: 'auto' }, subject), h('span', { class: 'who cut' }, fresh, from), h('span', { class: 'who cut', style: 'margin:0' }, stamp(i.date) + where));
-  const tag = i.cloud ? 'iCloud' : app(i.a);
-  return h('button', props('card'), pic(h('span', { class: 'tag' }, tag)), h('span', { class: 'who cut' }, from), h('span', { class: 'sub', dir: 'auto' }, subject),
-    h('span', { class: 'ft cut' }, fresh, stamp(i.date) + where));
+  if (look === 'list') return h('button', props('row'), h('span', {}, h('span', { class: 'sub cut', dir: 'auto' }, subject), h('span', { class: 'who cut' }, from + ' · ' + stamp(i.date) + where), h('span', { class: 'pre cut', dir: 'auto' }, i.snippet)), pic);
+  if (look === 'grid') return h('button', props('tile'), pic, h('span', { class: 'sub', dir: 'auto' }, subject), h('span', { class: 'who cut' }, fresh, from), h('span', { class: 'who cut', style: 'margin:0' }, stamp(i.date) + where));
+  return h('button', props('card'), pic, h('span', {}, h('span', { class: 'who cut' }, from), h('span', { class: 'sub', dir: 'auto' }, subject), h('span', { class: 'ft cut' }, fresh, stamp(i.date) + where)));
 }
 /** The list view files mail under the day or month it came. */
 function drawList(list) {
