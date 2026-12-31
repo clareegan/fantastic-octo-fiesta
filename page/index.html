@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Roboto+Mono:wght@500&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ececea,#141413);--card:light-dark(#f1f1ee,#1b1b1a);--ink:light-dark(#141414,#ececea);--soft:light-dark(#62625f,#989893);--dim:light-dark(#4a4a48,#a9a9a4);--line:light-dark(#bcbcb8,#454542);--new:light-dark(#3c7549,#6fae7c);--warn:light-dark(#a32a12,#ff9d85);--serif:Newsreader,"Iowan Old Style",Charter,Georgia,serif}
+:root{color-scheme:light dark;--bg:light-dark(#ececea,#141413);--card:light-dark(#f1f1ee,#1b1b1a);--ink:light-dark(#141414,#ececea);--soft:light-dark(#62625f,#989893);--line:light-dark(#bcbcb8,#454542);--new:light-dark(#3c7549,#6fae7c);--warn:light-dark(#a32a12,#ff9d85);--serif:Newsreader,"Iowan Old Style",Charter,Georgia,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -28,12 +28,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .round:hover,.pill:hover{border-color:var(--ink)}
 .solid,.round[aria-pressed=true],.pill[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .pic{display:block;flex:none;width:44px;height:44px;border-radius:12px;background:var(--line) url(art/icons.png) calc(var(--n)*100%/14) 0/1500% 100%}
-/* Each account has its own color. The icon's dark parts take it, and the card gets a light wash of it. */
+/* Each account has its own color, shown as a small dot. */
 .c0{--c:#bd5038}.c1{--c:#a8741a}.c2{--c:#34804f}.c3{--c:#b8487f}.c4{--c:#7a58b5}.c5{--c:#3d72b8}
-.card,.tile,.row{--tint:color-mix(in oklab,var(--c) 17%,var(--card));--soft:var(--dim)}
-.card .new,.tile .new,.row .new{color:inherit;font-weight:600}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-inline-end:7px}
-.card .pic,.tile .pic,.row .pic{background-color:var(--c);background-blend-mode:screen}
+.dot{display:inline-block;vertical-align:.08em;width:7px;height:7px;border-radius:50%;background:var(--c);margin-inline-end:7px}
 .mailbox{background:url(art/mailbox.png) center/cover}
 
 #app{height:100%;display:grid;grid-template-columns:minmax(400px,500px) minmax(0,1fr)}
@@ -57,7 +54,7 @@ h1 svg{width:24px;height:24px;flex:none}
 #state{flex:1}
 #line button{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 
-.card{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:start;background:var(--tint);border:1.5px solid color-mix(in oklab,var(--c) 30%,var(--card));border-radius:22px;padding:14px 16px 14px 14px;margin-bottom:10px}
+.card{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:14px 16px 14px 14px;margin-bottom:10px}
 .card:hover,.card[aria-current=true],.tile:hover,.tile[aria-current=true]{border-color:var(--ink)}
 .card:active,.tile:active{opacity:.7}
 .card>span:last-child{flex:1;min-width:0;display:grid}
@@ -67,7 +64,7 @@ h1 svg{width:24px;height:24px;flex:none}
 
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
 .grid>:not(.tile){grid-column:1/-1}
-.tile{text-align:start;background:var(--tint);border:1.5px solid color-mix(in oklab,var(--c) 30%,var(--card));border-radius:22px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.tile{text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .tile>span{max-width:100%}
 .tile .pic{width:40px;height:40px;margin-bottom:9px}
 .tile .sub{font-size:17px;line-height:1.22;margin-bottom:auto;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
@@ -76,15 +73,15 @@ h1 svg{width:24px;height:24px;flex:none}
 #rows h3{font-size:15px;font-weight:400;color:var(--soft);margin:22px 4px 8px}
 #rows h3:first-child{margin-top:4px}
 .box{background:var(--card);border:1.5px solid var(--line);border-radius:24px;overflow:hidden}
-.row{background:var(--tint);display:flex;gap:14px;align-items:center;width:100%;text-align:start;padding:12px 14px 12px 14px;border-inline-start:4px solid transparent}
+.row{display:flex;gap:14px;align-items:center;width:100%;text-align:start;padding:12px 14px 12px 14px;border-inline-start:4px solid transparent}
 .row+.row{border-top:1px solid var(--line)}
-.row.un{border-inline-start-color:var(--c)}
+.row.un{border-inline-start-color:var(--new)}
 .row>span:first-child{flex:1;display:grid}
 .row .sub{font-size:18px;line-height:1.25}
 .un .sub{font-weight:600}
 .row .who,.row .pre{font-size:15px;color:var(--soft);line-height:1.35}
 .row .pic{width:36px;height:36px;border-radius:10px}
-.row:hover,.row[aria-current=true]{background:color-mix(in oklab,var(--c) 32%,var(--card))}
+.row:hover,.row[aria-current=true]{background:var(--bg)}
 .row:focus-visible{outline-offset:-4px}
 
 .note{margin:8px 0 16px;padding:16px 18px;border:1.5px solid var(--line);border-radius:24px;background:var(--card);display:grid;gap:8px;justify-items:start;overflow-wrap:anywhere}
@@ -467,12 +464,12 @@ const mixed = () => view.acct === 'all';
 function drawItem(i) {
   const sent = view.folder === 'sent' && !view.q, who = sent ? 'To ' + (i.to || 'no one') : i.from || 'Unknown sender';
   const pic = h('span', { class: 'pic', style: '--n:' + ART.indexOf(artFor(i, sent)) });
-  const props = cls => ({ class: `${cls} c${i.a.color}` + (i.unread ? ' un' : ''), 'aria-current': String(opened?.item.key === i.key), on: { click: () => openMail(i) } });
+  const props = cls => ({ class: cls + (i.unread ? ' un' : ''), 'aria-current': String(opened?.item.key === i.key), on: { click: () => openMail(i) } });
   const subject = i.subject || '(no subject)', from = who + (i.star ? ' ★' : '') + (i.count > 1 ? ` (${i.count})` : '');
   const where = mixed() ? ' · ' + short(i.a) : '', fresh = i.unread ? h('span', { class: 'new' }, 'New · ') : null;
-  if (look === 'list') return h('button', props('row'), h('span', {}, h('span', { class: 'sub cut', dir: 'auto' }, subject), h('span', { class: 'who cut' }, from + ' · ' + stamp(i.date) + where), h('span', { class: 'pre cut', dir: 'auto' }, i.snippet)), pic);
-  if (look === 'grid') return h('button', props('tile'), pic, h('span', { class: 'sub', dir: 'auto' }, subject), h('span', { class: 'who cut' }, fresh, from), h('span', { class: 'who cut', style: 'margin:0' }, stamp(i.date) + where));
-  return h('button', props('card'), pic, h('span', {}, h('span', { class: 'who cut' }, from), h('span', { class: 'sub', dir: 'auto' }, subject), h('span', { class: 'ft cut' }, fresh, stamp(i.date) + where)));
+  if (look === 'list') return h('button', props('row'), h('span', {}, h('span', { class: 'sub cut', dir: 'auto' }, subject), h('span', { class: 'who cut' }, dot(i.a), from + ' · ' + stamp(i.date) + where), h('span', { class: 'pre cut', dir: 'auto' }, i.snippet)), pic);
+  if (look === 'grid') return h('button', props('tile'), pic, h('span', { class: 'sub', dir: 'auto' }, subject), h('span', { class: 'who cut' }, dot(i.a), fresh, from), h('span', { class: 'who cut', style: 'margin:0' }, stamp(i.date) + where));
+  return h('button', props('card'), pic, h('span', {}, h('span', { class: 'who cut' }, dot(i.a), from), h('span', { class: 'sub', dir: 'auto' }, subject), h('span', { class: 'ft cut' }, fresh, stamp(i.date) + where)));
 }
 /** The list view files mail under the day or month it came. */
 function drawList(list) {
