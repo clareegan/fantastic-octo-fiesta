@@ -343,6 +343,23 @@ async function findDraft(a, subject, to) {
   const fits = (p?.drafts ?? []).filter(x => tidy(x.subject) === tidy(subject) && Math.abs(Date.now() - when(x.date)) < 12e4 && to.every(t => (x.to ?? []).some(y => same(person(y).addr, person(t).addr))));
   return fits.length === 1 ? fits[0].draft_id : null;
 }
+/** iCloud rewrites a draft as it stores it, so the check code from saving it goes stale. The list has the current one. */
+async function freshId(a, id) {
+  const p = (await act(a, 'list_drafts', { account: await findCloud(a), limit: 20 })).payload, base = id.split(':')[0];
+  return (p?.drafts ?? []).find(x => x.draft_id?.split(':')[0] === base)?.draft_id ?? null;
+}
+/** Cuttle Mail answers even when it refuses a draft, so only a queued one counts. A stale code is looked up once more. */
+async function sendDraft(a, id, again = true) {
+  try {
+    const p = (await act(a, 'send_drafts', { account: a.email, draft_ids: [await freshId(a, id) ?? id] })).payload, bad = p?.errors?.[0];
+    if (bad) throw { code: 'tool_error', message: String(bad.error?.message ?? bad.error ?? bad.message ?? JSON.stringify(bad)) };
+    if (!p?.queued?.length) throw { code: 'not_queued' };
+  } catch (e) {
+    if (!again || e?.code !== 'tool_error' || !/changed since/i.test(said(e))) throw e;
+    await wait(2000);
+    return sendDraft(a, id, false);
+  }
+}
 const said = e => String(e?.message ?? '').slice(0, 220);
 function explain(a, e) {
   switch (e?.code) {
@@ -775,6 +792,7 @@ async function send() {
       // A draft that was saved but not sent is sent as it is on the next try, so no second copy is made.
       const same = JSON.stringify([mail, d.body]);
       let id = d.saved?.same === same ? d.saved.id : null;
+      if (id && !(await freshId(a, id))) { d.saved = null; keepDraft(); step = 'send'; throw { code: 'draft_gone' }; }
       if (!id) {
         const saved = await act(a, 'save_drafts', { account: await findCloud(a), drafts: [{ ...mail, body: d.body, format: 'text', signature: false }] });
         id = draftId(saved) ?? await findDraft(a, d.subject, d.mode === 'new' ? to : []);
@@ -782,10 +800,7 @@ async function send() {
         d.saved = { id, same }; keepDraft();
       }
       step = 'send';
-      // Cuttle Mail answers even when it refuses a draft, so only a queued one counts.
-      const p = (await act(a, 'send_drafts', { account: await findCloud(a), draft_ids: [id] })).payload;
-      if (p?.errors?.length) { d.saved = null; keepDraft(); throw { code: 'tool_error', message: String(p.errors[0]?.error ?? p.errors[0]?.message ?? JSON.stringify(p.errors[0])) }; }
-      if (!p?.queued?.length) throw { code: 'not_queued' };
+      await sendDraft(a, id);
     } else if (d.mode === 'new') await act(a, g ? 'send_message' : 'outlook_send_mail', { to, ...extra, subject: d.subject, body: d.body });
     else if (g) {
       const input = { messageId: d.mid, body: d.body, replyAll: d.mode === 'all', ...(bcc.length ? { bcc } : {}) };
