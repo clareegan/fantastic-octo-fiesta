@@ -751,11 +751,20 @@ async function send() {
     if (c) {
       step = 'draft';
       const mail = d.mode === 'new' ? { kind: 'new', to, ...extra, subject: d.subject } : { kind: d.mode === 'all' ? 'reply_all' : 'reply', message_id: d.mid };
-      const saved = await act(a, 'save_drafts', { account: await findCloud(a), drafts: [{ ...mail, body: d.body, format: 'text', signature: false }] });
-      const id = draftId(saved) ?? await findDraft(a, d.subject, d.mode === 'new' ? to : []);
-      if (!id) throw { code: 'no_id' };
+      // A draft that was saved but not sent is sent as it is on the next try, so no second copy is made.
+      const same = JSON.stringify([mail, d.body]);
+      let id = d.saved?.same === same ? d.saved.id : null;
+      if (!id) {
+        const saved = await act(a, 'save_drafts', { account: await findCloud(a), drafts: [{ ...mail, body: d.body, format: 'text', signature: false }] });
+        id = draftId(saved) ?? await findDraft(a, d.subject, d.mode === 'new' ? to : []);
+        if (!id) throw { code: 'no_id' };
+        d.saved = { id, same }; keepDraft();
+      }
       step = 'send';
-      await act(a, 'send_drafts', { account: a.email, draft_ids: [id] });
+      // Cuttle Mail answers even when it refuses a draft, so only a queued one counts.
+      const p = (await act(a, 'send_drafts', { account: await findCloud(a), draft_ids: [id] })).payload;
+      if (p?.errors?.length) { d.saved = null; keepDraft(); throw { code: 'tool_error', message: String(p.errors[0]?.error ?? p.errors[0]?.message ?? JSON.stringify(p.errors[0])) }; }
+      if (!p?.queued?.length) throw { code: 'not_queued' };
     } else if (d.mode === 'new') await act(a, g ? 'send_message' : 'outlook_send_mail', { to, ...extra, subject: d.subject, body: d.body });
     else if (g) {
       const input = { messageId: d.mid, body: d.body, replyAll: d.mode === 'all', ...(bcc.length ? { bcc } : {}) };
@@ -774,8 +783,8 @@ async function send() {
   } catch (e) {
     const outDraft = c || !g && d.mode !== 'new';
     $('say').textContent = step === 'draft' ? (e?.code === 'no_id' ? `Your message is saved in ${app(a)} Drafts. Open ${app(a)} to send it.` : 'Not sent. ' + explain(a, e))
-      : NOT_RUN.includes(e?.code) || e?.code === 'tool_error' ? 'Not sent. ' + explain(a, e) + (outDraft ? ` Your message is saved in ${app(a)} Drafts.` : '')
-      : `${app(a)} didn't confirm this. Check your Sent folder before you send it again.`;
+      : NOT_RUN.includes(e?.code) || e?.code === 'tool_error' ? 'Not sent. ' + explain(a, e) + (outDraft ? ` Your message is saved in ${app(a)} Drafts.` : '') + (e.code === 'tool_error' ? '' : ` (${e.code})`)
+      : `${app(a)} didn't confirm this. Check your Sent folder before you send it again. (${e?.code ?? 'error'})`;
   } finally { sending = false; $('send').disabled = $('drop').disabled = false; $('send').textContent = 'Send'; }
 }
 
